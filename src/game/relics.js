@@ -87,14 +87,13 @@ const Relics = (() => {
     held.set(relic, count(relic) + 1);
     relic.take(run.perks);
     showHeld();
-    Hud.callout(`${relic.name}!`, PALETTE.yellow, 1.4);
     Hud.flash(PALETTE.yellow, 0.25);
     Particles.emit(Wizard.orb.x, Wizard.orb.y, ['y', 'W', 'c'], 50, 6, 0.8, 0);
     Sound.fanfare([659, 880, 1319], 80, 'triangle');
     Relics.used(relic.id);
     const next = done;
     close();
-    next();
+    next(relic);
   }
 
   return {
@@ -109,7 +108,7 @@ const Relics = (() => {
       ], { duration: 700, easing: 'ease-out' });
     },
 
-    // Puts relics on offer, and calls onTaken() once one is picked. False if there's no choice left to give.
+    // Puts relics on offer, and calls onTaken(relic) once one is picked: it should say its name. False if there's no choice left to give.
     offer(onTaken) {
       const relics = shuffled(RELICS.filter(available)).slice(0, CHOICES);
       if (relics.length < 2) return false;

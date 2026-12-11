@@ -31,7 +31,7 @@ canvas { image-rendering: pixelated; }
 #combo-now.pop { animation: pop .2s; }
 #combo-now.lost { animation: lost .45s; }
 @keyframes lost { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); color: var(--red); } 40% { transform: translateX(6px); color: var(--red); } 60% { transform: translateX(-4px); color: var(--red); } }
-#callout { position: fixed; left: 0; right: 0; top: 24%; text-align: center; font-size: clamp(22px, 4vw, 52px); font-weight: 900; letter-spacing: 4px; pointer-events: none; text-shadow: 3px 3px 0 rgba(0,0,0,.6); opacity: 0; }
+#callout { white-space: pre-line; position: fixed; left: 0; right: 0; top: 24%; text-align: center; font-size: clamp(22px, 4vw, 52px); font-weight: 900; letter-spacing: 4px; pointer-events: none; text-shadow: 3px 3px 0 rgba(0,0,0,.6); opacity: 0; }
 #nova-label { position: fixed; pointer-events: none; font-weight: 900; letter-spacing: 2px; text-shadow: 2px 2px 0 rgba(0,0,0,.6); }
 /* Trimmed to its capitals and indented by the spacing after its last letter, so it centres on the bar. */
 #nova-label { left: 0; right: 0; text-align: center; color: #fff; transform: translateY(-50%); letter-spacing: 4px; text-indent: 4px; text-box: trim-both cap alphabetic; }
