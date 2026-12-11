@@ -104,3 +104,8 @@ is one system: `waves` `enemies` `runes` `casting` `spells` `combat` for the rul
   animates, and effects use `Math.random()`.
 - Every colour comes from `PALETTE`, so the game follows the desktop's theme, even mid-round.
 - The player can always get back to Game Vibes: Esc pauses or leaves, Q leaves from the pause screen.
+
+## License
+
+[MIT](LICENSE). The frame in `src/frame/` grew out of Omarchy's game template, also MIT: see
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
