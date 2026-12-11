@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Arrowmancer is a typing-style arrow-key game in plain JavaScript and three.js, played from Game Vibes on Omarchy. `README.md` has the file map, the recipes for common changes (balance, a new foe, a new spell) and the conventions; read it before a first change, and keep it and the in-game help table in `index.html` true when controls or rules change.
+
+## Running and checking
+
+There is no build, package manager, linter or test suite. The game loads `../three.min.js` (three.js 0.180, global `THREE`) from the folder *above* the repo, where Game Vibes keeps it, so a checkout elsewhere needs a copy there.
+
+```bash
+omarchy-games-vibes-launch arrowmancer      # open it in Game Vibes
+node --check src/game/spells.js             # syntax check one file
+
+# Play it headless: presses keys, takes a screenshot, reports console errors (exits 1 if there are any)
+omarchy agent look page "$PWD/index.html#seed=1" --keys "Space +4000 ArrowUp ArrowRight ArrowRight" --after 1000 --out /tmp/shot.png
+omarchy agent look page "$PWD/index.html#seed=1" --keys "Space" --theme catppuccin-latte   # a light theme
+```
+
+In `--keys`, `+600` waits 600 ms and `ArrowLeft:800` holds a key. Look at the screenshot as well as the errors, and check visual changes in both a dark and a light theme.
+
+`look page` needs `google-chrome-stable` or `chromium` on `PATH`. Any Chromium-based browser works under that name, such as Helium: `ln -s /usr/bin/helium-browser ~/.local/bin/chromium`.
+
+## Architecture
+
+**Globals and load order.** Every file is a classic script sharing one global scope, and the `<script>` order in `index.html` is the dependency graph. Code that runs while a file loads may use only what is above it (`Spells` destructures `Particles`; `Wizard` reads `Sprites.kinds`); code inside functions may use anything, which is how `Enemies`, `Combat`, `Spells` and `Hud` refer to each other.
+
+**Frame and game.** `src/frame/loop.js` drives the `Arrowmancer` object from `src/game/game.js` through `build`, `resized`, `reset`, `update(dt)`, `themeChanged` and `draw(dt)`. `game.js` passes each call on to the systems in a deliberate order; a new system must be added to the lists there as well as to `index.html`. `src/frame/` stays free of Arrowmancer specifics; what it needs to know about the game is in `src/settings.js`.
+
+**Rules and animation.** `update` runs at a fixed 120 steps a second, only while `Round.playing`. `draw` runs every screen frame, on every screen (`game.js` skips it while paused), so it must cope with there being no round. A foe has both `x` (the rules) and `shownX` (eased in `draw`). Calling `random()` from `draw`, or an extra time in `update`, changes what `#seed=1` replays.
+
+**A cast, end to end.** `Casting` queues keydowns in `run.typed` itself, rather than through `Input`, so fast typing keeps its order; this makes `KEY_DIR` in `config.js` the rune mapping, separate from `ACTIONS` in `frame/input.js`. Each queued key is checked against `Runes.needed(Enemies.nearest())`. Finishing the sequence calls `Spells.cast`, which marks the foe `doomed`: it stops moving and can't be targeted or splashed while the bolt flies, so typing moves on to the next foe. On landing, `Combat.hit` is applied to the target and then the spell's `land()` handles the other foes through `Combat.splash` and `Combat.scorch`. The spell is chosen by `target.live`, the runes left after scorching, not by the original length.
+
+**Protecting the player's typing.** Several rules exist so that effects never cause an unfair fizzle, and new effects should respect them: `scorch` burns runes from the *end* of a sequence and never the last live one; `splash` sets `run.forgive` when it disturbs the foe being typed; `repelHorde` clears queued keys after the wizard is hurt.
+
+**Colour and textures.** `PALETTE` (the desktop theme) is updated in place. `Colors` mixes the single-character sprite colours from it, and `Sprites` creates every textured material once, with its `paint()` function, so a theme change repaints them without rebuilding meshes. Anything that copies a colour elsewhere has to be refreshed in `themeChanged`, as `Hud` does.
+
+**Drawing.** The world is flat, at `PX` (10) render pixels per unit. Meshes don't use depth: create them with `addMesh` and a `LAYER` (`art/sprites.js`), and put positions through `snap()` to keep them on the pixel grid.
+
+## Constraints
+
+- `NAME` in `src/settings.js` namespaces saved data; changing it loses players' best scores.
+- The `omarchy-make-game` skill assumes a game in a single HTML file. This one is deliberately split up, so use the skill's advice on feel and checking, but don't merge the files or copy its template over them.
+- `.backup/` (gitignored) holds the old single-file version. It isn't the source; don't edit it.
