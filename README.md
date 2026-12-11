@@ -9,7 +9,7 @@
 Goblins, skeletons, orcs and dragons march on your tower, each carrying a line of runes.<br>
 Press them in order, fast, and blast each foe to pixels.
 
-<img src="media/battle.gif" width="920" alt="The wizard chains firebolts and frost lances into an Empowered Storm, then clears the field with an Arcane Nova">
+<img src="media/battle.gif" width="920" alt="The wizard casts an Arcane Comet and a firebolt, clears the field with an Arcane Nova, then lands an Empowered Meteor Shower">
 
 </div>
 
@@ -27,6 +27,10 @@ Every **10th cast in a row** is Empowered, and your combo multiplies your score 
 and it all fizzles.
 
 ## Choose your relics
+
+<div align="center">
+<img src="media/relics.gif" width="920" alt="The last foe of a wave falls and three relic cards appear; typing the Ember Ring's runes adds it to the shelf under the score">
+</div>
 
 After every second wave, three relics appear, each with its own runes. Type the one you want and it's yours
 for the rest of the run: Lightning that chains further, Empowered casts that come sooner, a ward against your
@@ -47,6 +51,10 @@ It hovers out of reach, spits fireballs, and takes several spells to bring down.
 
 ## A new challenge every day
 
+<div align="center">
+<img src="media/challenge.png" width="920" alt="The Today's Challenge screen, with the day's rule: Glass Tower">
+</div>
+
 Press **T** for today's challenge: a run with one special rule, where everyone gets the same foes in the same
 order until midnight. It keeps its own best score for the day. The rules take turns:
 
@@ -64,7 +72,7 @@ light one. In Game Vibes Studio it even repaints mid-battle when you switch.
 
 | | |
 | --- | --- |
-| ![The title screen at night, in a dark theme](media/title.png) | ![A frost lance in flight by day, in a light theme](media/daylight.png) |
+| ![The title screen at night, in a dark theme](media/title.png) | ![A firebolt in flight by day with the Nova ready, in a light theme](media/daylight.png) |
 
 ## Play
 
