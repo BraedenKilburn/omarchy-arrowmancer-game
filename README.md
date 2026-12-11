@@ -34,7 +34,7 @@ and it all fizzles.
 
 After every second wave, three relics appear, each with its own runes. Type the one you want and it's yours
 for the rest of the run: Lightning that chains further, Empowered casts that come sooner, a ward against your
-first mistake each wave. They sit under your score, and jump when they do something. You'll need them, because from wave 11 the horde comes ever faster.
+first mistake each wave. They sit under your score, and jump when they do something. You'll need them, because from wave 9 the horde comes ever faster.
 
 ## Every fifth wave, a dragon
 

@@ -65,16 +65,16 @@ const RELICS = [
   { id: 'heart', name: 'HEARTSTONE', text: 'Mend two hearts now', instant: true, when: () => run.hearts < run.perks.maxHearts, take: () => { run.hearts = Math.min(run.perks.maxHearts, run.hearts + 2); } },
 ];
 
-// How hard wave n comes. Past wave 10 the gaps keep closing and foes gain speed on top of their own
-// stats, to outrun the player's relics: every run should end.
+// How hard wave n comes. Foes gain speed on top of their own stats from wave 9, and the gaps keep
+// closing, to outrun the player's relics: every run should end.
 //   count   foes in the wave             gap         seconds between them
 //   haste   multiplies their speed       escortGap   seconds between a dragon's escorts
 //   pause   seconds before the wave      rush        seconds to the next foe when nobody is left to type at
 const PACE = {
   count: n => n <= 10 ? 5 + n * 2 : 15 + n,
-  gap: n => n <= 11 ? 3.3 - n * 0.2 : Math.max(0.3, 1.1 * 0.92 ** (n - 11)),
+  gap: n => n <= 10 ? 3.3 - n * 0.22 : Math.max(0.25, 1.1 * 0.9 ** (n - 10)),
   escortGap: n => Math.max(1.5, 5 - Math.max(0, n - 5) * 0.2),
-  haste: n => 1 + Math.max(0, n - 10) * 0.04,
+  haste: n => 1 + Math.max(0, n - 8) * 0.06,
   pause: n => n <= 10 ? 2.6 : 1.6,
   rush: 0.2,
 };
