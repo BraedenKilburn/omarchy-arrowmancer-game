@@ -6,11 +6,13 @@ Arrowmancer is a typing-style arrow-key game in plain JavaScript and three.js, p
 
 ## Running and checking
 
-There is no build, package manager, linter or test suite. The game loads `../three.min.js` (three.js 0.180, global `THREE`) from the folder *above* the repo, where Game Vibes keeps it, so a checkout elsewhere needs a copy there.
+There is no build, package manager or linter. The game loads `../three.min.js` (three.js 0.180, global `THREE`) from the folder *above* the repo, where Game Vibes keeps it, so a checkout elsewhere needs a copy there.
 
 ```bash
 omarchy-games-vibes-launch arrowmancer      # open it in Game Vibes
-node --check src/game/spells.js             # syntax check one file
+test/run.sh                                 # syntax check, then the checks in test/checks.js, in the real game (5 s)
+test/run.sh bots                            # how far simulated players get, for tuning PACE
+git config core.hooksPath .githooks         # once per clone: run test/run.sh on what is pushed, before each push
 
 # Play it headless: presses keys, takes a screenshot, reports console errors (exits 1 if there are any)
 omarchy agent look page "$PWD/index.html#seed=1" --keys "Space +4000 ArrowUp ArrowRight ArrowRight" --after 1000 --out /tmp/shot.png
@@ -19,7 +21,15 @@ omarchy agent look page "$PWD/index.html#seed=1" --keys "Space" --theme catppucc
 
 In `--keys`, `+600` waits 600 ms and `ArrowLeft:800` holds a key. Look at the screenshot as well as the errors, and check visual changes in both a dark and a light theme.
 
-`look page` needs `google-chrome-stable` or `chromium` on `PATH`. Any Chromium-based browser works under that name, such as Helium: `ln -s /usr/bin/helium-browser ~/.local/bin/chromium`.
+Keep the checks alive:
+
+- Run `test/run.sh` after any change in `src/game/` or `src/frame/`. It says whether the rules hold, not whether the game looks right, so take the screenshots too.
+- With every bug fix, add a check to `test/checks.js` that fails without it. Don't loosen one to make it pass unless the rule itself has changed.
+- After changing `PACE`, or what the player is forgiven, compare `test/run.sh bots` before and after.
+
+`audit/` holds a state machine audit of December 2026. Its report is a dated record: don't update it. Its TLA+ models (`audit/tla/`) are written by hand and **don't read the code**, so they can go stale without failing. When changing how typing is aimed and forgiven, the screens, or the order of waves and relic offers, change `TypingFocus`, `Screens` or `WaveFlow` to match and check it (`npx everystate -config TypingFocus_fixed.cfg TypingFocus.tla`; the configs without `_fixed` show the old bugs, and most are meant to fail). Audit again only after something big, such as a new mode.
+
+`look page` and `test/run.sh` need `google-chrome-stable` or `chromium` on `PATH`. Any Chromium-based browser works under that name, such as Helium: `ln -s /usr/bin/helium-browser ~/.local/bin/chromium`.
 
 ## Architecture
 

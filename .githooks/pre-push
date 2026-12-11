@@ -1,0 +1,13 @@
+#!/bin/bash
+# Runs test/run.sh on what is being pushed (the commits, not the working folder) and stops the push if it
+# fails. Turn it on once per clone: git config core.hooksPath .githooks     Skip it: git push --no-verify
+set -euo pipefail
+repo=$(git rev-parse --show-toplevel); tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+export THREE=${THREE:-$repo/../three.min.js}
+while read -r _ sha _ _; do
+  [[ $sha =~ ^0+$ || -e $tmp/$sha ]] && continue          # a branch being deleted, or one already checked
+  mkdir "$tmp/$sha"; git archive "$sha" | tar x -C "$tmp/$sha"
+  [[ -x $tmp/$sha/test/run.sh ]] || continue              # from before there were checks
+  echo "Checking ${sha:0:7} before pushing…"
+  "$tmp/$sha/test/run.sh" </dev/null || { echo "Not pushed: the checks failed. To push anyway: git push --no-verify" >&2; exit 1; }
+done

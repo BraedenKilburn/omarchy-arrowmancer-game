@@ -109,6 +109,8 @@ in the game either. Every sprite is drawn from text in the source, and every sou
 | `src/art/` | Pixel art as text, the colours it uses, and the textures and materials made from them |
 | `src/game/` | Arrowmancer itself |
 | `src/main.js` | Starts it |
+| `test/` | Checks that play the real game, and simulated players for tuning |
+| `audit/` | A state machine audit of December 2026, with its TLA+ models |
 | `media/` | Pictures for this page; the game doesn't use them |
 
 In `src/game/`, `config.js` holds the numbers, `game.js` runs the systems in order, and each other file
@@ -117,7 +119,8 @@ is one system: `waves` `relics` `enemies` `runes` `casting` `spells` `combat` fo
 
 ### Common changes
 
-- **Balance**: `game/config.js`. `PACE` is how hard each wave comes.
+- **Balance**: `game/config.js`. `PACE` is how hard each wave comes. `test/run.sh bots` shows how far simulated
+  players get.
 - **A new foe**: its frames in `ART` (`art/pixel-art.js`), then an entry in `ENEMIES` and `HORDE`
   (`game/config.js`). Only unusual movement needs code, in `game/enemies.js`.
 - **A new spell**: an entry in `BOOK` (`game/spells.js`).
@@ -127,6 +130,18 @@ is one system: `waves` `relics` `enemies` `runes` `casting` `spells` `combat` fo
 - **A new daily twist**: an entry in `TWISTS` (`game/config.js`). Open the game with `#day=20260131` to play
   another day's challenge; its best score isn't saved.
 - **A new file**: add its `<script>` to `index.html`, below what it uses.
+
+### Checks
+
+`test/run.sh` plays the game's own files in headless Chromium and checks its rules, in about five seconds. It
+needs node 22, Chromium or Chrome, and `three.min.js` in the folder above the repo. To have it run before every
+push, once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Add a check to `test/checks.js` with each bug fix.
 
 ### Conventions
 
