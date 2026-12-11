@@ -51,12 +51,12 @@ canvas { image-rendering: pixelated; }
 .relic .text { flex: 1; font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
 .relic .runes { display: flex; justify-content: center; gap: 6px; }
 .relic .runes canvas { width: 55px; height: 55px; }
-.icon { width: 44px; height: 44px; }
+.icon { width: 64px; height: 64px; }
 .relic .icon { align-self: center; }
 /* The relics held, under the score. */
 #relic-shelf { position: fixed; left: 16px; top: 108px; width: 220px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 .chip { position: relative; box-sizing: border-box; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--background) 90%, transparent); border: 2px solid color-mix(in srgb, var(--foreground) 30%, var(--background)); }
-.chip .icon { width: 33px; height: 33px; }
+.chip .icon { width: 32px; height: 32px; }
 .chip .count { position: absolute; right: -4px; bottom: -5px; padding: 0 4px; border-radius: 6px; font-size: 12px; font-weight: 800; background: var(--background); color: var(--foreground); }
 .chip.ready { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow), 0 0 16px var(--yellow); animation: glow .4s infinite alternate; }
 @keyframes glow { to { box-shadow: 0 0 0 2px var(--yellow), 0 0 4px var(--yellow); } }
@@ -64,8 +64,8 @@ canvas { image-rendering: pixelated; }
 .chip.spent .icon { opacity: .3; filter: grayscale(1); }
 #relics-held { display: grid; gap: 8px; margin-top: 18px; text-align: left; font-size: 15px; }
 #relics-held:empty { display: none; }
-.held { display: grid; grid-template-columns: 33px 150px auto; align-items: center; gap: 12px; }
-.held .icon { width: 33px; height: 33px; }
+.held { display: grid; grid-template-columns: 32px 150px auto; align-items: center; gap: 12px; }
+.held .icon { width: 32px; height: 32px; }
 .stats { display: flex; flex-flow: column wrap; align-content: center; gap: 2px 36px; height: 58px; margin: 18px 0; }
 .stats dt { font-size: 14px; color: color-mix(in srgb, var(--foreground) 60%, var(--background)); }
 .stats dd { margin: 0; font-size: 26px; font-weight: 800; }

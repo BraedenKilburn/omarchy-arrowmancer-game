@@ -59,7 +59,7 @@ After every run you'll see your accuracy, your runes a second, and who got you.
 
 ## It wears your desktop's theme
 
-Every colour is mixed from your Omarchy theme, so night falls in a dark one and the sun comes out in a
+Every colour but the relics' is mixed from your Omarchy theme, so night falls in a dark one and the sun comes out in a
 light one. In Game Vibes Studio it even repaints mid-battle when you switch.
 
 | | |
@@ -126,7 +126,8 @@ is one system: `waves` `relics` `enemies` `runes` `casting` `spells` `combat` fo
   Each file exposes one or a few globals and keeps the rest private in a closure.
 - `update(dt)` holds every rule and uses `random()`, so `#seed=1` replays a round. `draw(dt)` only
   animates, and effects use `Math.random()`.
-- Every colour comes from `PALETTE`, so the game follows the desktop's theme, even mid-round.
+- Every colour comes from `PALETTE`, so the game follows the desktop's theme, even mid-round. Relic icons
+  are the one exception: `RELIC_COLORS` (`art/pixel-art.js`) stays the same in every theme.
 - The player can always get back to Game Vibes: Esc pauses or leaves, Q leaves from the pause screen.
 
 ## License

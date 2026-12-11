@@ -26,11 +26,11 @@ function spriteSize(rows) {
 
 // `flash` draws the whole sprite white, for the moment it is hit.
 const spriteTexture = (rows, flash) => canvasTexture(spriteCanvas(rows, flash));
-function spriteCanvas(rows, flash = false) {
+function spriteCanvas(rows, flash = false, colors = Colors.hex) {
   const { w, h } = spriteSize(rows), g = canvas2d(w, h);
   rows.forEach((row, y) => [...row].forEach((ch, x) => {
     if (ch === '.' || ch === ' ') return;
-    g.fillStyle = flash ? Colors.hex.W : (Colors.hex[ch] ?? '#ff00ff');
+    g.fillStyle = flash ? Colors.hex.W : (colors[ch] ?? '#ff00ff');
     g.fillRect(x, y + (h - rows.length), 1, 1);
   }));
   return g.canvas;

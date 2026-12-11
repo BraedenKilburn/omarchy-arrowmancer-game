@@ -33,7 +33,7 @@ const Relics = (() => {
   }
 
   function makeIcon({ id }) {
-    const canvas = spriteCanvas(RELIC_ART[id]);
+    const canvas = spriteCanvas(RELIC_ART[id], false, RELIC_COLORS);
     canvas.className = 'icon';
     return canvas;
   }
@@ -146,10 +146,6 @@ const Relics = (() => {
       }
     },
 
-    themeChanged() {
-      paint();
-      showHeld();
-      for (const { relic, element } of cards) element.querySelector('.icon').replaceWith(makeIcon(relic));
-    },
+    themeChanged: paint,
   };
 })();

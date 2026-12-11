@@ -37,7 +37,7 @@ In `--keys`, `+600` waits 600 ms and `ArrowLeft:800` holds a key. Look at the sc
 
 **Protecting the player's typing.** Several rules exist so that effects never cause an unfair fizzle, and new effects should respect them: `scorch` burns runes from the *end* of a sequence and never the last live one; `splash` sets `run.forgive` when it disturbs the foe being typed, and the Nova always does; `repelHorde` clears queued keys after the wizard is hurt; `Relics` ignores keys for a moment after an offer opens, and a wrong rune there never fizzles.
 
-**Colour and textures.** `PALETTE` (the desktop theme) is updated in place. `Colors` mixes the single-character sprite colours from it, and `Sprites` creates every textured material once, with its `paint()` function, so a theme change repaints them without rebuilding meshes. Anything that copies a colour elsewhere has to be refreshed in `themeChanged`, as `Hud` does.
+**Colour and textures.** `PALETTE` (the desktop theme) is updated in place. `Colors` mixes the single-character sprite colours from it, and `Sprites` creates every textured material once, with its `paint()` function, so a theme change repaints them without rebuilding meshes. Anything that copies a colour elsewhere has to be refreshed in `themeChanged`, as `Hud` does. Relic icons are the exception: they use the fixed `RELIC_COLORS`, on purpose.
 
 **Drawing.** The world is flat, at `PX` (10) render pixels per unit. Meshes don't use depth: create them with `addMesh` and a `LAYER` (`art/sprites.js`), and put positions through `snap()` to keep them on the pixel grid.
 
