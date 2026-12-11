@@ -9,6 +9,10 @@ function launchParam(name) {
   return new URLSearchParams(location.hash.slice(1)).get(name);
 }
 
+// Whether this is the website, rather than Game Vibes or a file opened by hand. Game Vibes Studio serves
+// games over http too, but always with a palette.
+const ON_WEBSITE = /^https?:$/.test(location.protocol) && launchParam('palette') === null;
+
 // Saved data. Storage can fail or hold junk; the game must still run.
 const saved = (() => {
   const path = key => `omarchy-game:${NAME}:${key}`;

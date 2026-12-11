@@ -6,14 +6,14 @@
 //   describeDaily(day, nextDay)   optional: says what the day's challenge is, on its screen
 //
 // The player can always get back to Game Vibes: Esc leaves from the title and end screens, Esc pauses
-// a round, and Q leaves from the pause screen. Keep it so.
+// a round, and Q leaves from the pause screen. Keep it so. On the website there is nowhere to go back to.
 
 function runGame(game) {
   const STEP = 1 / 120, MAX_STEPS = 12;
   const clock = new THREE.Clock();
   let accumulator = 0, dailyFrom = 'title', dailyDay = 0;   // dailyDay: whose challenge the screen describes
 
-  const canLeave = history.length > 1;                   // Game Vibes opened the game
+  const canLeave = !ON_WEBSITE && history.length > 1;    // Game Vibes opened the game
   for (const line of document.querySelectorAll('.leave')) line.hidden = !canLeave;
 
   function describeDaily() {
@@ -78,13 +78,15 @@ function runGame(game) {
     renderer.setSize(innerWidth, innerHeight);
     game.resized();
   });
-  // Game Vibes Studio sends the new theme when the desktop's theme changes; repaint in place, so a
-  // run in progress carries on in the new colours.
-  addEventListener('vibes:palette', event => {
-    if (!updatePalette(event.detail)) return;
+  // Repaint in place, so a run in progress carries on in the new colours.
+  function changeTheme(palette) {
+    if (!updatePalette(palette)) return;
     scene.background.set(PALETTE.background);
     game.themeChanged();
-  });
+  }
+  // Game Vibes Studio sends the new theme when the desktop's theme changes.
+  addEventListener('vibes:palette', event => changeTheme(event.detail));
+  if (ON_WEBSITE) prefersLight.addEventListener('change', () => changeTheme(websitePalette()));
 
   game.build();
   game.resized();

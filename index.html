@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arrowmancer</title>
 <meta name="description" content="Cast arrow-rune spells to hold back goblins and dragons">
+<link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -70,7 +71,7 @@
     <tr><td class="key">Relics</td><td>After every second wave, type one's runes to keep it; it jumps under your score when it helps</td></tr>
     <tr><td class="key">T</td><td>Today's challenge: a run with a special rule, new each day, with its own best score</td></tr>
     <tr><td class="key">Wrong rune</td><td>Fizzle: that foe's runes start over</td></tr>
-    <tr><td class="key">Esc / P</td><td>Pause, resume, back to all games</td></tr>
+    <tr><td class="key">Esc / P</td><td>Pause, resume<span class="leave">, back to all games</span></td></tr>
     <tr><td class="key">M</td><td>Sound on or off</td></tr>
     <tr><td class="key">?</td><td>This help</td></tr>
   </table>
@@ -80,8 +81,10 @@
 <!-- The game's code, in load order: a file may use only what is above it while it loads (anything once
      the game is running). These are plain scripts, not modules, because Game Vibes also opens games
      straight from a file, where a page can load a script next to it but not a module. README.md says
-     what goes where. three.min.js is three.js 0.180, as one global THREE, kept beside the games. -->
+     what goes where. three.min.js is three.js 0.180, as one global THREE, kept beside the games;
+     on the website there are no games beside this one, so the copy in this folder stands in. -->
 <script src="../three.min.js"></script>
+<script>window.THREE || document.write('<script src="three.min.js"><\/script>')</script>
 
 <script src="src/settings.js"></script>
 

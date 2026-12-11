@@ -9,6 +9,8 @@
 Goblins, skeletons, orcs and dragons march on your tower, each carrying a line of runes.<br>
 Press them in order, fast, and blast each foe to pixels.
 
+### [▶ Play it in your browser](https://braedenkilburn.github.io/omarchy-arrowmancer-game/)
+
 <img src="media/battle.gif" width="920" alt="The wizard casts an Arcane Comet and a firebolt, clears the field with an Arcane Nova, then lands an Empowered Meteor Shower">
 
 </div>
@@ -76,13 +78,16 @@ light one. In Game Vibes Studio it even repaints mid-battle when you switch.
 
 ## Play
 
-Arrowmancer runs in **Game Vibes** on [Omarchy](https://omarchy.org):
+**In your browser:** [braedenkilburn.github.io/omarchy-arrowmancer-game](https://braedenkilburn.github.io/omarchy-arrowmancer-game/).
+There's nothing to install, but you need a keyboard. It follows your browser's light or dark preference.
+
+**On [Omarchy](https://omarchy.org)**, install it into **Game Vibes**, where it wears your desktop's theme:
 
 ```bash
 omarchy games vibes install https://github.com/BraedenKilburn/omarchy-arrowmancer-game
 ```
 
-After that, it's in Game Vibes in the app launcher.
+After that, it's in Game Vibes in the app launcher. Best scores are kept separately in each place.
 
 | Key | |
 | --- | --- |
@@ -112,6 +117,7 @@ in the game either. Every sprite is drawn from text in the source, and every sou
 | `test/` | Checks that play the real game, and simulated players for tuning |
 | `audit/` | A state machine audit of December 2026, with its TLA+ models |
 | `media/` | Pictures for this page; the game doesn't use them |
+| `three.min.js` | Game Vibes' copy of three.js 0.180, for the website. In Game Vibes the game uses the one in the folder above |
 
 In `src/game/`, `config.js` holds the numbers, `game.js` runs the systems in order, and each other file
 is one system: `waves` `relics` `enemies` `runes` `casting` `spells` `combat` for the rules, and `hud` `rune-bar`
@@ -143,6 +149,10 @@ git config core.hooksPath .githooks
 
 Add a check to `test/checks.js` with each bug fix.
 
+### The website
+
+GitHub Pages serves `master` as it is, so a push updates the website a minute or so later.
+
 ### Conventions
 
 - Scripts are plain, not ES modules: Game Vibes can open the game from `file://`, where `import` fails.
@@ -152,6 +162,7 @@ Add a check to `test/checks.js` with each bug fix.
 - Every colour comes from `PALETTE`, so the game follows the desktop's theme, even mid-round. Relic icons
   are the one exception: `RELIC_COLORS` (`art/pixel-art.js`) stays the same in every theme.
 - The player can always get back to Game Vibes: Esc pauses or leaves, Q leaves from the pause screen.
+  On the website there's nowhere to go back to, so neither leaves (`ON_WEBSITE` in `frame/platform.js`).
 
 ## License
 

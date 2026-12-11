@@ -6,7 +6,7 @@ Arrowmancer is a typing-style arrow-key game in plain JavaScript and three.js, p
 
 ## Running and checking
 
-There is no build, package manager or linter. The game loads `../three.min.js` (three.js 0.180, global `THREE`) from the folder *above* the repo, where Game Vibes keeps it, so a checkout elsewhere needs a copy there.
+There is no build, package manager or linter. The game loads `../three.min.js` (three.js 0.180, global `THREE`) from the folder *above* the repo, where Game Vibes keeps it, and falls back to the copy in the repo, which is there for the website. `test/run.sh` needs the one above, or `$THREE`.
 
 ```bash
 omarchy-games-vibes-launch arrowmancer      # open it in Game Vibes
@@ -50,6 +50,10 @@ Keep the checks alive:
 **Colour and textures.** `PALETTE` (the desktop theme) is updated in place. `Colors` mixes the single-character sprite colours from it, and `Sprites` creates every textured material once, with its `paint()` function, so a theme change repaints them without rebuilding meshes. Anything that copies a colour elsewhere has to be refreshed in `themeChanged`, as `Hud` does. Relic icons are the exception: they use the fixed `RELIC_COLORS`, on purpose.
 
 **Drawing.** The world is flat, at `PX` (10) render pixels per unit. Meshes don't use depth: create them with `addMesh` and a `LAYER` (`art/sprites.js`), and put positions through `snap()` to keep them on the pixel grid.
+
+## The website
+
+GitHub Pages serves `master` at https://braedenkilburn.github.io/omarchy-arrowmancer-game/, so **pushing to `master` publishes the game**. `ON_WEBSITE` (`frame/platform.js`) is true there: colours follow the browser's light or dark preference, and nothing offers to go back to Game Vibes. To see it locally, run `python3 -m http.server` in the repo and open `http://localhost:8000/`. `test/run.sh` plays from `file://`, where `ON_WEBSITE` is false, so try this too after changing `frame/` or the palettes.
 
 ## Constraints
 

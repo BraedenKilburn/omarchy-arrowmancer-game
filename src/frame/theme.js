@@ -18,8 +18,12 @@ function updatePalette(next) {
   return changed;
 }
 
+// On the website there is no desktop theme to follow, so follow the browser's light or dark preference.
+const prefersLight = matchMedia('(prefers-color-scheme: light)');
+const websitePalette = () => prefersLight.matches ? LIGHT_PALETTE : FALLBACK_PALETTE;
+
 {
   let launched = {};
   try { launched = JSON.parse(launchParam('palette') ?? '{}') ?? {}; } catch {}
-  updatePalette(launched);
+  updatePalette(ON_WEBSITE ? websitePalette() : launched);
 }
