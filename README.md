@@ -26,6 +26,12 @@ Press them in order, fast, and blast each foe to pixels.
 Every **10th cast in a row** is Empowered, and your combo multiplies your score up to 4×. One wrong rune
 and it all fizzles.
 
+## Choose your relics
+
+After every second wave, three relics appear, each with its own runes. Type the one you want and it's yours
+for the rest of the run: Lightning that chains further, Empowered casts that come sooner, a ward against your
+first mistake each wave. They sit under your score, and jump when they do something. You'll need them, because from wave 11 the horde comes ever faster.
+
 ## Every fifth wave, a dragon
 
 <div align="center">
@@ -38,6 +44,18 @@ It hovers out of reach, spits fireballs, and takes several spells to bring down.
 - **Orcs** wear armour that flies off piece by piece.
 - **Shamans** carry **cursed runes**: jagged red tiles that mean *press the opposite way*.
 - **Arcane Nova** charges as you cast. Save it for when the screen fills up.
+
+## A new challenge every day
+
+Press **T** for today's challenge: a run with one special rule, where everyone gets the same foes in the same
+order until midnight. It keeps its own best score for the day. The rules take turns:
+
+- **Cursed Day**: nearly half of all runes are cursed, and foes carrying one score double.
+- **Glass Tower**: a single heart, but every 5th cast is Empowered.
+- **Bat Swarm**: mostly bats, short and fast.
+- **No Nova**: Space won't save you, but you start by choosing two relics.
+
+After every run you'll see your accuracy, your runes a second, and who got you.
 
 ## It wears your desktop's theme
 
@@ -62,6 +80,7 @@ After that, it's in Game Vibes in the app launcher.
 | --- | --- |
 | **Arrows** or **WASD** | Cast runes |
 | **Space** | Start, and fire the Nova when its bar is full |
+| **T** | Today's challenge, from the title or end screen |
 | **Esc** or **P** | Pause |
 | **M** | Sound on or off |
 | **?** | Help, from the title or pause screen |
@@ -85,15 +104,20 @@ in the game either. Every sprite is drawn from text in the source, and every sou
 | `media/` | Pictures for this page; the game doesn't use them |
 
 In `src/game/`, `config.js` holds the numbers, `game.js` runs the systems in order, and each other file
-is one system: `waves` `enemies` `runes` `casting` `spells` `combat` for the rules, and `hud` `rune-bar`
+is one system: `waves` `relics` `enemies` `runes` `casting` `spells` `combat` for the rules, and `hud` `rune-bar`
 `wizard` `scenery` `debris` `particles` `view` for what you see. `run.js` is the state they share.
 
 ### Common changes
 
-- **Balance**: `game/config.js`.
+- **Balance**: `game/config.js`. `PACE` is how hard each wave comes.
 - **A new foe**: its frames in `ART` (`art/pixel-art.js`), then an entry in `ENEMIES` and `HORDE`
   (`game/config.js`). Only unusual movement needs code, in `game/enemies.js`.
 - **A new spell**: an entry in `BOOK` (`game/spells.js`).
+- **A new relic**: an entry in `RELICS` (`game/config.js`) and an icon in `RELIC_ART`
+  (`art/pixel-art.js`); call `Relics.used(id)` where it makes a difference. If it changes a new number, add that to
+  `BASE_PERKS` and read it from `run.perks` where it matters.
+- **A new daily twist**: an entry in `TWISTS` (`game/config.js`). Open the game with `#day=20260131` to play
+  another day's challenge.
 - **A new file**: add its `<script>` to `index.html`, below what it uses.
 
 ### Conventions

@@ -26,7 +26,8 @@ const Combat = (() => {
 
   function kill(e, multiplier = comboMultiplier(run.combo)) {
     const { points, burst } = ENEMIES[e.type], isDragon = e.type === 'dragon';
-    Round.score += Math.round(points * e.len * e.maxHp * multiplier);
+    const cursed = e.cursed.some(Boolean) ? run.perks.cursedPoints : 1;
+    Round.score += Math.round(points * e.len * e.maxHp * multiplier * cursed);
     run.kills++;
     Hud.popScore();
     Particles.emit(e.x, Enemies.middleY(e), burst, isDragon ? 120 : 28, isDragon ? 9 : 6, 0.7);
@@ -77,7 +78,13 @@ const Combat = (() => {
       repelHorde();
       if (run.hearts <= 0) {
         Particles.emit(WIZARD_X, 1.2, ['a', 'A', 'w', 'y'], 60, 7, 0.9);
-        Round.end(false, { title: 'THE TOWER FALLS', detail: `${formatScore(Round.score)} points  ·  wave ${run.wave}  ·  ${run.kills} foes vanquished  ·  max combo x${run.longestCombo}` });
+        Round.end(false, { title: 'THE TOWER FALLS', detail: `Felled by ${ENEMIES[e.type].name} on wave ${run.wave}`, stats: [
+          ['Score', formatScore(Round.score)],
+          ['Foes', run.kills],
+          ['Max combo', `x${run.longestCombo}`],
+          ['Accuracy', run.runes + run.misses ? `${Math.floor(run.runes / (run.runes + run.misses) * 100)}%` : '—'],
+          ['Runes a second', run.runes ? (run.runes / run.typing).toFixed(1) : '—'],
+        ] });
       }
     },
   };

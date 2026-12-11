@@ -3,6 +3,7 @@
 //   build()         once, before anything else        reset()       start a fresh round
 //   resized()       the window changed size           update(dt)    every rule, at a fixed 120 steps a second
 //   themeChanged()  PALETTE changed; repaint          draw(dt)      animation only, once per screen frame
+//   describeDaily(day, nextDay)   optional: says what the day's challenge is, on its screen
 //
 // The player can always get back to Game Vibes: Esc leaves from the title and end screens, Esc pauses
 // a round, and Q leaves from the pause screen. Keep it so.
@@ -10,12 +11,15 @@
 function runGame(game) {
   const STEP = 1 / 120, MAX_STEPS = 12;
   const clock = new THREE.Clock();
-  let accumulator = 0, helpFrom = 'title';
+  let accumulator = 0, helpFrom = 'title', dailyFrom = 'title';
 
   const canLeave = history.length > 1;                   // Game Vibes opened the game
   for (const line of document.querySelectorAll('.leave')) line.hidden = !canLeave;
 
-  function startRound() {
+  const describeDaily = () => game.describeDaily?.(Round.today(), Round.today(1));
+
+  function startRound(daily = false) {
+    Round.prepare(daily);
     game.reset();
     Input.dropStep();                                    // the key that started the round is not its first move
     Round.show('playing');
@@ -39,6 +43,10 @@ function runGame(game) {
     } else if (Round.waiting) {
       if (Input.wasPressed('pause') && canLeave) history.back();
       else if (Input.wasPressed('action') || Input.wasClicked(0)) startRound();
+      else if (Input.wasPressed('daily')) { dailyFrom = Round.state; describeDaily(); Round.show('daily'); }
+    } else if (Round.state === 'daily') {
+      if (Input.wasPressed('pause')) Round.show(dailyFrom);
+      else if (Input.wasPressed('action') || Input.wasClicked(0)) startRound(true);
     } else if (Round.state === 'paused') {
       if (Input.wasPressed('pause')) Round.show('playing');
       else if (Input.wasPressed('leave') && canLeave) history.back();
@@ -78,5 +86,6 @@ function runGame(game) {
   game.build();
   game.resized();
   game.reset();
+  describeDaily();
   renderer.setAnimationLoop(frame);
 }

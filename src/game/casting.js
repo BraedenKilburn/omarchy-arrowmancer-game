@@ -14,16 +14,28 @@ const Casting = (() => {
     Shake.atLeast(0.15);
   }
 
+  // The Ward Stone: the wrong rune is dropped, and so are others that come straight after it.
+  function ward() {
+    run.wards--; run.forgive = 0.5;
+    Relics.used('ward');
+    Particles.emit(Wizard.orb.x, Wizard.orb.y, ['c', 'W'], 30, 5, 0.6, 0);
+    Sound.tone(1200, 0.25, 'triangle', 700, 0.1);
+    Hud.callout('WARDED!', PALETTE.cyan, 0.8);
+  }
+
   function press(direction) {
     const e = Enemies.nearest();
     if (!e) return;
     if (direction !== Runes.needed(e)) {
       // When a spell's splash just killed or reset the foe being typed, drop the stray key instead.
-      if (run.forgive <= 0) fizzle(e);
+      if (run.forgive > 0) return;
+      run.misses++;
+      if (run.wards > 0) ward(); else fizzle(e);
       return;
     }
     const i = e.progress++, note = NOTES[Math.min(i, NOTES.length - 1)];
-    run.mana = Math.min(MANA.full, run.mana + MANA.perRune);
+    run.runes++;
+    if (run.perks.nova) run.mana = Math.min(MANA.full, run.mana + MANA.perRune * run.perks.manaRate);
     Sound.tone(note, 0.09, 'square', note * 1.02, 0.07);
     RuneBar.sparkle(i, e.len);
     if (e.progress >= e.live) Spells.cast(e);
@@ -31,12 +43,14 @@ const Casting = (() => {
 
   function updateNova() {
     if (Input.wasPressed('action')) {
+      if (!run.perks.nova) { Sound.tone(110, 0.08, 'square', 100, 0.05); Hud.callout('NO NOVA TODAY', Colors.hex.d, 0.8); return; }
       if (run.mana >= MANA.full) { Spells.nova(); novaAnnounced = false; }
       else { Sound.tone(110, 0.08, 'square', 100, 0.05); Hud.callout(`NOVA ${Math.floor(run.mana)}%`, Colors.hex.d, 0.6); }
     }
     if (run.mana >= MANA.full && !novaAnnounced) {
       novaAnnounced = true;
-      Hud.callout('NOVA READY! PRESS SPACE', PALETTE.magenta, 1.6);
+      Relics.used('well');
+      Hud.callout('NOVA READY!', PALETTE.magenta, 1.6);
       Sound.fanfare([784, 988, 1175], 70, 'triangle');
     }
   }
@@ -54,11 +68,13 @@ const Casting = (() => {
     update(dt) {
       run.stun = Math.max(0, run.stun - dt);
       run.forgive = Math.max(0, run.forgive - dt);
+      if (Enemies.nearest()) run.typing += dt;
       while (run.typed.length) {
         const direction = run.typed.shift();
-        if (run.stun <= 0) press(direction);
+        if (Relics.offering) Relics.press(direction);
+        else if (run.stun <= 0) press(direction);
       }
-      updateNova();
+      if (!Relics.offering) updateNova();                 // no wasting it on an empty field
     },
   };
 })();

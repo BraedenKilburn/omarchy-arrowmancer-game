@@ -1,24 +1,28 @@
 'use strict';
-// When foes come: a pause, a wave announced, its foes one by one, and the next once the field is clear.
+// When foes come: a pause, a wave announced, its foes one by one, and the next once the field is clear,
+// after a choice of relics every few waves.
 
 const Waves = (() => {
-  let queue = [], untilSpawn = 0, pause = 0, announced = false;
+  let queue = [], untilSpawn = 0, pause = 0, announced = false, gifts = 0;
 
   const isDragonWave = n => n % DRAGON_EVERY === 0;
 
   // The foes of wave n, each with the gap in seconds before it comes.
   function compose(n) {
+    reseed(n * 2);
     if (isDragonWave(n)) {
-      const escort = Array.from({ length: 2 + Math.floor(n / DRAGON_EVERY) }, (_, i) => ({ type: i % 2 ? 'goblin' : 'bat', gap: 5 }));
+      const escort = Array.from({ length: 2 + Math.floor(n / DRAGON_EVERY) }, (_, i) => ({ type: i % 2 ? 'goblin' : 'bat', gap: PACE.escortGap(n) }));
       return [{ type: 'dragon', gap: 0 }, ...escort];
     }
-    const pool = HORDE.filter(({ from }) => n >= from), total = pool.reduce((sum, { weight }) => sum + weight, 0);
+    const swaps = run.twist?.horde ?? {};
+    const pool = HORDE.filter(({ type, from }) => n >= from || type in swaps).map(kind => ({ ...kind, weight: swaps[kind.type] ?? kind.weight }));
+    const total = pool.reduce((sum, { weight }) => sum + weight, 0);
     const pick = () => {
       let r = random() * total;
       for (const { type, weight } of pool) if ((r -= weight) < 0) return type;
       return 'goblin';
     };
-    const count = Math.min(5 + n * 2, 26), gap = Math.max(1.0, 3.3 - n * 0.2);
+    const count = PACE.count(n), gap = PACE.gap(n);
     return Array.from({ length: count }, (_, i) => {
       const picked = pick();
       return {
@@ -35,9 +39,9 @@ const Waves = (() => {
       Hud.callout('A DRAGON APPROACHES!', PALETTE.red, 2.6);
       Sound.noise(1.1, 0.25, 300); Sound.tone(160, 0.9, 'sawtooth', 55, 0.1);
     } else if (n === 1) {
-      Hud.callout('PRESS THE RUNES IN ORDER!', PALETTE.yellow, 2.4);
+      Hud.callout(run.twist ? `${run.twist.name}!` : 'PRESS THE RUNES IN ORDER!', PALETTE.yellow, 2.4);
     } else if (n === 4) {
-      Hud.callout('CURSED RUNES: PRESS THE OPPOSITE WAY', PALETTE.red, 3.6);
+      Hud.callout('CURSED RUNES: PRESS OPPOSITE!', PALETTE.red, 3.6);
       pause = 3.6;
     } else {
       Hud.callout(healed ? `WAVE ${n}  ·  +1 HEART` : `WAVE ${n}`, PALETTE.accent, 1.8);
@@ -47,23 +51,39 @@ const Waves = (() => {
 
   // Clearing a wave scores; clearing a dragon's also heals.
   function clearWave() {
-    const healed = isDragonWave(run.wave) && run.hearts < MAX_HEARTS;
+    const healed = isDragonWave(run.wave) && run.hearts < run.perks.maxHearts;
     if (healed) run.hearts++;
     Round.score += run.wave * 25;
+    const next = () => nextWave(healed);
+    reseed(run.wave * 2 + 1);
+    if (run.wave % RELIC_EVERY !== 0 || !Relics.offer(next)) next();
+  }
+
+  function nextWave(healed) {
     run.wave++;
-    pause = 2.6;
+    run.wards = run.perks.wards;
+    pause = PACE.pause(run.wave);
     announce(healed);
   }
 
+  // Nobody to type at, nor will there be: every foe left is about to die.
+  const fieldIsClear = () => Enemies.all.every(e => e.doomed && e.hp === 1);
+
   return {
-    reset() { queue = []; untilSpawn = 0; pause = 1.8; announced = false; },
+    reset() { queue = []; untilSpawn = 0; pause = 1.8; announced = false; gifts = run.twist?.gifts ?? 0; },
 
     update(dt) {
+      if (Relics.offering) return;
+      if (gifts > 0) {
+        reseed(--gifts);                                  // 0 and 1: no wave uses them
+        if (Relics.offer(() => {})) return;
+      }
       if (!announced) { announced = true; announce(false); }
       if (pause > 0) {
         pause -= dt;
         if (pause <= 0) { queue = compose(run.wave); untilSpawn = 0; }
       } else if (queue.length) {
+        if (fieldIsClear()) untilSpawn = Math.min(untilSpawn, PACE.rush);
         untilSpawn -= dt;
         if (untilSpawn <= 0) {
           Enemies.spawn(queue.shift().type);

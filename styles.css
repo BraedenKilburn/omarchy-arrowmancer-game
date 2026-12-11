@@ -32,9 +32,59 @@ canvas { image-rendering: pixelated; }
 #combo-now.lost { animation: lost .45s; }
 @keyframes lost { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); color: var(--red); } 40% { transform: translateX(6px); color: var(--red); } 60% { transform: translateX(-4px); color: var(--red); } }
 #callout { position: fixed; left: 0; right: 0; top: 24%; text-align: center; font-size: clamp(22px, 4vw, 52px); font-weight: 900; letter-spacing: 4px; pointer-events: none; text-shadow: 3px 3px 0 rgba(0,0,0,.6); opacity: 0; }
-#nova-label, #nova-hint { position: fixed; pointer-events: none; font-weight: 900; letter-spacing: 2px; text-shadow: 2px 2px 0 rgba(0,0,0,.6); }
-#nova-label { left: 0; right: 0; text-align: center; color: #fff; transform: translateY(-50%); letter-spacing: 4px; }
-#nova-hint { left: 0; right: 0; text-align: center; color: var(--yellow); visibility: hidden; }
+#nova-label { position: fixed; pointer-events: none; font-weight: 900; letter-spacing: 2px; text-shadow: 2px 2px 0 rgba(0,0,0,.6); }
+/* Trimmed to its capitals and indented by the spacing after its last letter, so it centres on the bar. */
+#nova-label { left: 0; right: 0; text-align: center; color: #fff; transform: translateY(-50%); letter-spacing: 4px; text-indent: 4px; text-box: trim-both cap alphabetic; }
+#nova-label.ready { color: #000; text-shadow: none; }
 #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; }
 .screen h1 { text-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 30%, #000); }
 #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
+/* The choice of relics between waves: cards over the field, each with a line of runes to type. */
+#relics { position: fixed; left: 0; right: 0; top: 23%; display: none; text-align: center; pointer-events: none; font-weight: 800; letter-spacing: 1px; }
+#relics.show { display: block; }
+#relics .heading { font-size: clamp(20px, 3vw, 38px); letter-spacing: 4px; color: var(--yellow); text-shadow: 3px 3px 0 rgba(0,0,0,.6); }
+#relics .hint { display: inline-block; padding: 4px 12px; border-radius: 8px; font-size: 15px; background: color-mix(in srgb, var(--background) 86%, transparent); }
+#relic-cards { display: flex; justify-content: center; gap: 18px; margin: 16px; }
+.relic { box-sizing: border-box; width: 270px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border-radius: 12px; background: color-mix(in srgb, var(--background) 92%, transparent); border: 3px solid color-mix(in srgb, var(--foreground) 25%, var(--background)); }
+.relic.active { border-color: var(--yellow); transform: translateY(-6px); }
+.relic .name { font-size: 20px; letter-spacing: 2px; color: var(--accent); }
+.relic .text { flex: 1; font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
+.relic .runes { display: flex; justify-content: center; gap: 6px; }
+.relic .runes canvas { width: 55px; height: 55px; }
+.icon { width: 44px; height: 44px; }
+.relic .icon { align-self: center; }
+/* The relics held, under the score. */
+#relic-shelf { position: fixed; left: 16px; top: 108px; width: 220px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.chip { position: relative; box-sizing: border-box; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--background) 90%, transparent); border: 2px solid color-mix(in srgb, var(--foreground) 30%, var(--background)); }
+.chip .icon { width: 33px; height: 33px; }
+.chip .count { position: absolute; right: -4px; bottom: -5px; padding: 0 4px; border-radius: 6px; font-size: 12px; font-weight: 800; background: var(--background); color: var(--foreground); }
+.chip.ready { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow), 0 0 16px var(--yellow); animation: glow .4s infinite alternate; }
+@keyframes glow { to { box-shadow: 0 0 0 2px var(--yellow), 0 0 4px var(--yellow); } }
+.chip.spent { border-style: dashed; }
+.chip.spent .icon { opacity: .3; filter: grayscale(1); }
+#relics-held { display: grid; gap: 8px; margin-top: 18px; text-align: left; font-size: 15px; }
+#relics-held:empty { display: none; }
+.held { display: grid; grid-template-columns: 33px 150px auto; align-items: center; gap: 12px; }
+.held .icon { width: 33px; height: 33px; }
+.stats { display: flex; flex-flow: column wrap; align-content: center; gap: 2px 36px; height: 58px; margin: 18px 0; }
+.stats dt { font-size: 14px; color: color-mix(in srgb, var(--foreground) 60%, var(--background)); }
+.stats dd { margin: 0; font-size: 26px; font-weight: 800; }
+/* Keys to press: caps, the two clusters on the title screen, and the row of what to do next. */
+kbd { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 8px; font: inherit; font-weight: 800; color: var(--foreground); background: color-mix(in srgb, var(--foreground) 12%, var(--background)); border: 2px solid color-mix(in srgb, var(--foreground) 35%, var(--background)); border-bottom-width: 5px; }
+kbd.main { color: var(--background); background: var(--accent); border-color: color-mix(in srgb, var(--accent) 60%, #000); }
+.keys { display: flex; justify-content: center; align-items: center; gap: 28px; margin: 24px 0; font-size: 18px; }
+.cluster { display: grid; grid-template-columns: repeat(3, 42px); gap: 5px; }
+.cluster kbd { width: 42px; height: 42px; padding: 0; }
+.cluster kbd:first-child { grid-column: 2; }
+.cluster kbd:nth-child(2) { grid-column: 1; }
+.actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 34px; margin-top: 22px; padding-top: 20px; font-size: 18px; border-top: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent); }
+.actions kbd { margin-right: 6px; }
+/* Today's challenge: its rule stands out, then how the challenge works. */
+#twist { max-width: 620px; margin: 14px auto; padding: 14px 20px; border-radius: 12px; border: 2px solid var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, transparent); }
+#twist .label { font-size: 12px; letter-spacing: 3px; }
+#twist .twist-name { font-size: 30px; font-weight: 900; letter-spacing: 4px; color: var(--yellow); }
+#twist-text { line-height: 1.4; }
+#daily h1 { font-size: 46px; margin-bottom: 8px; }
+#daily ul { display: inline-block; margin: 4px 0 0; padding-left: 22px; text-align: left; font-size: 15px; line-height: 1.6; }
+#daily .stats { margin: 12px 0; }
+#daily .actions { margin-top: 12px; padding-top: 14px; }

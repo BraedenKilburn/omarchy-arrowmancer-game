@@ -22,37 +22,41 @@ const Spells = (() => {
         Combat.splash(e);
       },
     },
-    {   // Scorches 1 rune off foes close beside the target · empowered: hits them, wider
+    {   // Scorches runes off foes close beside the target · empowered: hits them, wider
       name: 'FIREBOLT', big: 'INFERNO', color: 'o',
       land({ x, y, others, empowered }) {
-        const radius = empowered ? 6 : 2.6;
+        const radius = empowered ? 6 : run.perks.fireRadius;
         ring(x, y, radius, 'o', empowered ? 60 : 30);
         emit(x, y, ['o', 'r', 'y'], empowered ? 60 : 24, empowered ? 8 : 4, 0.6, -3);
         Sound.noise(0.35, 0.18, 800);
-        for (const e of within(others, x, radius)) {
+        const near = within(others, x, radius);
+        if (near.length && !empowered) Relics.used('ember');
+        for (const e of near) {
           emit(e.x, Enemies.middleY(e), ['o', 'r'], 12, 3, 0.5, -4);
-          if (empowered) Combat.splash(e); else Combat.scorch(e, 1, ['o', 'r', 'y']);
+          if (empowered) Combat.splash(e); else Combat.scorch(e, run.perks.fireScorch, ['o', 'r', 'y']);
         }
       },
     },
     {   // Slows the target and foes behind it · empowered: the whole field
       name: 'FROST LANCE', big: 'BLIZZARD', color: 'c',
       land({ target, x, y, others, empowered }) {
-        const seconds = empowered ? 4.5 : 3;
+        const { frostSeconds, frostReach } = run.perks, seconds = frostSeconds + (empowered ? 1.5 : 0);
         ring(x, y, empowered ? 6 : 3, 'c', empowered ? 60 : 30);
         Sound.tone(1800, 0.3, 'triangle', 900, 0.06);
+        Relics.used('frost');
         target.slow = Math.max(target.slow, seconds);
-        for (const e of others) if (empowered || (e.x >= x - 0.5 && e.x - x <= 5)) {
+        for (const e of others) if (empowered || (e.x >= x - 0.5 && e.x - x <= frostReach)) {
           e.slow = Math.max(e.slow, seconds);
           emit(e.x, Enemies.middleY(e), ['c', 'W'], 10, 2, 0.6, 0);
         }
         if (empowered) Hud.flash(PALETTE.cyan, 0.4);
       },
     },
-    {   // Chains to the 2 nearest foes, scorching 1 rune · empowered: hits every foe on screen
+    {   // Chains to the nearest foes, scorching 1 rune · empowered: hits every foe on screen
       name: 'LIGHTNING', big: 'STORM', color: 'y', instant: true,
       land({ x, y, others, empowered }) {
-        const chain = byDistance(others, x).slice(0, empowered ? Infinity : 2);
+        const chain = byDistance(others, x).slice(0, empowered ? Infinity : run.perks.chains);
+        if (chain.length > BASE_PERKS.chains && !empowered) Relics.used('rod');
         let fromX = x, fromY = y;
         for (const e of chain) {
           const toX = e.x, toY = Enemies.middleY(e);
@@ -122,10 +126,11 @@ const Spells = (() => {
       target.doomed = true;
       addCombo();
       Wizard.cast();
-      const spell = spellFor(target.live), { x, y } = Wizard.orb, empowered = run.combo % EMPOWER_EVERY === 0;
+      const spell = spellFor(target.live), { x, y } = Wizard.orb, empowered = run.combo % run.perks.empowerEvery === 0;
       Sound.tone(330 + Math.min(run.combo, 20) * 15, 0.22, 'sawtooth', 990, 0.07); Sound.noise(0.12, 0.08, 4000);
       emit(x, y, [spell.color, 'W'], empowered ? 40 : 14, empowered ? 8 : 4, 0.35, 0);
       if (empowered) {
+        Relics.used('sigil');
         Hud.callout(`EMPOWERED ${spell.big}!  x${run.combo}`, PALETTE.magenta, 1.6);
         Hud.flash(Colors.hex[spell.color], 0.3);
         Shake.atLeast(0.3);
@@ -141,16 +146,20 @@ const Spells = (() => {
       }
     },
 
-    // The Nova blasts everyone on screen for half points; a dragon only takes a hit.
+    // The Nova blasts everyone on screen for a share of their points; a dragon only takes a hit. It
+    // changes what is being typed, so a stray key is forgiven.
     nova() {
-      run.mana = 0;
+      const { novaPoints, novaHits } = run.perks;
+      run.mana = 0; run.forgive = 0.5;
+      Relics.used('nova');
       Shake.amount = 0.5; Hud.flash(PALETTE.magenta, 0.5);
       Hud.callout('ARCANE NOVA!', PALETTE.magenta, 1.3);
       Sound.noise(0.8, 0.3, 2500); Sound.fanfare([262, 330, 392, 523, 659], 50, 'sawtooth');
       emit(Wizard.orb.x, Wizard.orb.y, ['m'], 90, 14, 0.9, 0);
       for (const e of Enemies.all) {
         if (e.doomed || e.x > View.halfW) continue;
-        if (e.type === 'dragon') Combat.hit(e); else Combat.kill(e, 0.5);
+        if (e.type !== 'dragon') Combat.kill(e, novaPoints);
+        else for (let i = 0; i < novaHits; i++) Combat.splash(e);
       }
     },
 

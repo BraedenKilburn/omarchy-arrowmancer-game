@@ -25,14 +25,15 @@ function spriteSize(rows) {
 }
 
 // `flash` draws the whole sprite white, for the moment it is hit.
-function spriteTexture(rows, flash = false) {
+const spriteTexture = (rows, flash) => canvasTexture(spriteCanvas(rows, flash));
+function spriteCanvas(rows, flash = false) {
   const { w, h } = spriteSize(rows), g = canvas2d(w, h);
   rows.forEach((row, y) => [...row].forEach((ch, x) => {
     if (ch === '.' || ch === ' ') return;
     g.fillStyle = flash ? Colors.hex.W : (Colors.hex[ch] ?? '#ff00ff');
     g.fillRect(x, y + (h - rows.length), 1, 1);
   }));
-  return canvasTexture(g.canvas);
+  return g.canvas;
 }
 
 function runeTexture(dir, { border, fill, arrow, jagged = false, burnt = false }) {

@@ -5,7 +5,7 @@ const Hud = (() => {
   const BAR = { width: 4.8, height: 0.4, border: 0.1 };
   const hearts = [];
   let barBack, barFill;
-  let shownCombo = null;                                  // null: redraw without a pop
+  let shownCombo = null, shownEvery = 0;                  // null: redraw without a pop
   let calloutLeft = 0, calloutLength = 1, flashLeft = 0;
 
   function replayAnimation(element, name) {
@@ -15,8 +15,8 @@ const Hud = (() => {
   }
 
   function drawCombo() {
-    const { combo } = run;
-    if (combo === shownCombo) return;
+    const { combo, perks: { empowerEvery } } = run;
+    if (combo === shownCombo && empowerEvery === shownEvery) return;
     const el = $('combo-now');
     el.textContent = `x${combo}`;
     el.style.color = combo >= 30 ? PALETTE.magenta : combo >= 20 ? PALETTE.orange : combo >= 10 ? PALETTE.yellow : '';
@@ -24,17 +24,19 @@ const Hud = (() => {
     $('combo-mult').textContent = `${comboMultiplier(combo).toFixed(1)}×`;
     $('combo-best').textContent = run.bestCombo;
     // Fills toward the next EMPOWERED cast; flashes when the very next cast is empowered.
-    const step = combo % EMPOWER_EVERY;
-    $('empower-fill').style.width = `${(step / (EMPOWER_EVERY - 1)) * 100}%`;
-    $('empower').classList.toggle('ready', step === EMPOWER_EVERY - 1);
-    shownCombo = combo;
+    const step = combo % empowerEvery;
+    $('empower-fill').style.width = `${(step / (empowerEvery - 1)) * 100}%`;
+    $('empower').classList.toggle('ready', castsToEmpowered() === 1);
+    shownCombo = combo; shownEvery = empowerEvery;
   }
 
   function drawNova(time) {
     const ready = run.mana >= MANA.full, { m, y, W } = Colors.rgb;
     barFill.scale.x = Math.max(0.001, run.mana / MANA.full);
     barFill.material.color.copy(ready ? (Math.floor(time * 6) % 2 ? y : W) : m);
-    $('nova-hint').style.visibility = ready && Round.playing && Math.floor(time * 3) % 3 !== 0 ? 'visible' : 'hidden';
+    // Once it's ready the bar itself says which key to press, in dark letters on the bright fill.
+    $('nova-label').textContent = !run.perks.nova ? 'NO NOVA' : ready && !Relics.offering ? 'PRESS SPACE' : 'NOVA';
+    $('nova-label').classList.toggle('ready', ready);
   }
 
   function drawOverlays(dt) {
@@ -53,11 +55,12 @@ const Hud = (() => {
     },
     flash(color, seconds = 0.3) { $('flash').style.background = color; flashLeft = seconds; },
     popScore() { replayAnimation($('score'), 'pop'); },
-    showWave(n) { $('wave').textContent = `WAVE ${n}`; },
+    showWave(n) { $('wave').textContent = `${run.twist ? `${run.twist.name} · ` : ''}WAVE ${n}`; },
 
     build() {
       for (let i = 0; i < MAX_HEARTS; i++) hearts.push(addMesh(Sprites.kinds.heart.geo, Sprites.kinds.heart.mats[0], LAYER.hud));
-      const plain = color => new THREE.MeshBasicMaterial({ color, depthTest: false });
+      // Transparent like the sprites: three.js draws opaque meshes first, whatever their layer, so clouds would cover them.
+      const plain = color => new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true });
       barBack = addMesh(new THREE.PlaneGeometry(BAR.width + BAR.border * 2, BAR.height + BAR.border * 2), plain(Colors.rgb.k), LAYER.hud);
       const fill = new THREE.PlaneGeometry(BAR.width, BAR.height);
       fill.translate(BAR.width / 2, 0, 0);                // grows from its left end
@@ -65,14 +68,12 @@ const Hud = (() => {
     },
 
     resized() {
-      const barY = View.top - 2.5;
-      hearts.forEach((heart, i) => heart.position.set(snap(i - (MAX_HEARTS - 1) / 2), snap(View.top - 2.0), 0));
-      barBack.position.set(0, snap(barY), 0);
-      barFill.position.set(-BAR.width / 2, snap(barY), 0);
-      // The Nova bar's HTML label and hint sit on and under it, sized to the world's pixels.
+      const barY = snap(View.top - 2.5);
+      barBack.position.set(0, barY, 0);
+      barFill.position.set(-BAR.width / 2, barY, 0);
+      // The Nova bar's HTML label sits on it, sized to the world's pixels.
       const unit = innerHeight / View.height, y = (View.top - barY) * unit;
       Object.assign($('nova-label').style, { top: `${y}px`, fontSize: `${Math.max(11, unit * 0.32)}px` });
-      Object.assign($('nova-hint').style, { top: `${y + unit * 0.75}px`, fontSize: `${Math.max(12, unit * 0.45)}px` });
     },
 
     reset() { shownCombo = null; this.showWave(run.wave); },
@@ -85,7 +86,12 @@ const Hud = (() => {
     draw(dt, time) {
       drawCombo();
       drawNova(time);
-      hearts.forEach((heart, i) => { heart.material = Sprites.kinds.heart.mats[i < run.hearts ? 0 : 1]; });
+      const { maxHearts } = run.perks;
+      hearts.forEach((heart, i) => {
+        heart.visible = i < maxHearts;
+        heart.position.set(snap(i - (maxHearts - 1) / 2), snap(View.top - 2.0), 0);
+        heart.material = Sprites.kinds.heart.mats[i < run.hearts ? 0 : 1];
+      });
       drawOverlays(dt);
     },
   };

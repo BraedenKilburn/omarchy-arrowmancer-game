@@ -5,20 +5,35 @@
 const run = { bestCombo: saved.get('bestCombo', 0) };     // the best combo outlives the run
 
 function resetRun() {
+  const twist = Round.daily ? twistOn(Round.daily) : null, perks = { ...BASE_PERKS, ...twist?.perks };
   Object.assign(run, {
+    seed: Round.daily || Math.floor(random() * 2 ** 32),   // a daily challenge's is its date
+    twist,               // the daily challenge's, from TWISTS; null in an ordinary run
+    perks,               // the numbers that the twist and the relics taken so far have changed
     time: 0,
     wave: 1,
-    hearts: MAX_HEARTS,
+    hearts: perks.maxHearts,
     mana: 0,             // the Nova bar, up to MANA.full
     kills: 0,
+    runes: 0,            // pressed right
+    misses: 0,           // pressed wrong
+    typing: 0,           // seconds with a foe to type at
     combo: 0,
     longestCombo: 0,
     stun: 0,             // seconds left of dropping keys after a fizzle
     forgive: 0,          // seconds left of ignoring wrong keys, after a splash changed the foe being typed
     grace: 0,            // seconds left of the horde standing still, after the wizard is hurt
+    wards: 0,            // wrong runes still forgiven this wave, from the Ward Stone
     typed: [],           // runes pressed but not yet cast, in order
   });
 }
+
+// Starts the random sequence afresh for a part of the run, so that how the player has fared so far doesn't
+// change the waves and relics still to come: a daily challenge sends everyone the same.
+function reseed(part) { random.reseed(run.seed + Math.imul(part, 0x9e3779b1)); }
+
+// Casts until the next EMPOWERED one: 1 means the very next.
+const castsToEmpowered = () => run.perks.empowerEvery - run.combo % run.perks.empowerEvery;
 
 function addCombo() {
   run.combo++;

@@ -14,7 +14,8 @@ const Enemies = (() => {
       hp: 1, baseY: 0, cursedChance: 0,
       ...config.stats(n),
     };
-    if (!config.neverCursed) e.cursedChance = Math.max(e.cursedChance, lateCurseChance(n));
+    if (!config.neverCursed) e.cursedChance = Math.max(e.cursedChance, lateCurseChance(n), run.perks.curseChance);
+    e.speed *= PACE.haste(n);
     e.maxHp = e.hp;
     e.y = e.baseY;
     e.mesh = addMesh(kind.geo, kind.mats[0], type === 'dragon' ? LAYER.dragon : LAYER.enemies);

@@ -9,34 +9,53 @@
 </head>
 <body>
 <div id="hud">
-  <div class="panel left"><div class="label">SCORE</div><div class="value" id="score">0</div><div class="sub">BEST <b id="best">—</b></div></div>
+  <div class="panel left"><div class="label">SCORE</div><div class="value" id="score">0</div><div class="sub"><span id="best-label">BEST</span> <b id="best">—</b></div></div>
   <div id="wave">WAVE 1</div>
   <div class="panel right"><div class="label">COMBO</div><div class="value"><span id="combo-now">x0</span></div><div id="empower"><div id="empower-fill"></div></div><div class="sub"><span id="combo-mult">1.0×</span> PTS · BEST <b>x<span id="combo-best">0</span></b></div></div>
 </div>
 <div id="callout"></div>
 <div id="nova-label">NOVA</div>
-<div id="nova-hint">READY! PRESS SPACE</div>
 <div id="flash"></div>
+<div id="relic-shelf"></div>
+<div id="relics"><div class="heading">CHOOSE A RELIC</div><div id="relic-cards"></div><div class="hint">Type its runes to take it</div></div>
 
 <div id="title" class="screen show"><div>
   <h1>ARROWMANCER</h1>
-  <p>Goblins, skeletons and dragons march on your tower.<br>Press each foe's runes in order to blast it with a spell.</p>
-  <p><span class="key">Arrows</span> or <span class="key">WASD</span> to cast runes · <span class="key">Space</span> fires a Nova when its bar is full</p>
-  <p><span class="key">Space</span> to start</p>
-  <p class="dim">? for all controls</p>
+  <p>A horde is marching on your tower, and every foe carries a line of runes.<br>Press the nearest foe's runes in order to cast a spell at it.</p>
+  <div class="keys">
+    <div class="cluster"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+    <span class="dim">or</span>
+    <div class="cluster"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+  </div>
+  <div class="actions"><div><kbd class="main">Space</kbd> Start</div><div><kbd>T</kbd> Today's challenge: <span class="twist-name"></span><span class="daily-best"></span></div><div><kbd>?</kbd> Help</div></div>
+</div></div>
+
+<div id="daily" class="screen"><div>
+  <h1>TODAY'S CHALLENGE</h1>
+  <p id="daily-date" class="dim"></p>
+  <div id="twist"><div class="label">TODAY'S RULE</div><div class="twist-name"></div><p id="twist-text"></p></div>
+  <ul>
+    <li>A run with one special rule. Tomorrow's is <b id="twist-next"></b>.</li>
+    <li>Every try today brings the same foes in the same order, so you can learn them.</li>
+    <li>Everyone gets the same challenge. Beat your best, then compare with a friend.</li>
+  </ul>
+  <dl class="stats"><dt>Your best today</dt><dd id="daily-score"></dd></dl>
+  <div class="actions"><div><kbd class="main">Space</kbd> Begin</div><div><kbd>Esc</kbd> Back</div></div>
 </div></div>
 
 <div id="paused" class="screen"><div>
   <h1>PAUSED</h1>
   <p>Press <span class="key">Esc</span> to resume</p>
   <p class="leave">Press <span class="key">Q</span> to go back to Game Vibes</p>
+  <div id="relics-held"></div>
 </div></div>
 
 <div id="over" class="screen"><div>
   <h1 id="over-title">GAME OVER</h1>
   <p id="over-detail"></p>
+  <dl id="over-stats" class="stats"></dl>
   <p id="over-best" class="key"></p>
-  <p>Press <span class="key">Space</span> to play again</p>
+  <div class="actions"><div><kbd class="main">Space</kbd> New run</div><div><kbd>T</kbd> Today's challenge: <span class="twist-name"></span><span class="daily-best"></span></div></div>
 </div></div>
 
 <div id="help" class="screen"><div>
@@ -45,9 +64,11 @@
     <tr><td class="key">Arrows / WASD</td><td>Press the nearest foe's runes in order</td></tr>
     <tr><td class="key">Cursed rune</td><td>Jagged red tile: press the opposite direction</td></tr>
     <tr><td class="key">Nova bar</td><td>Under the hearts; fills as you cast runes correctly</td></tr>
-    <tr><td class="key">Space</td><td>Arcane Nova when the bar is full; start, play again</td></tr>
+    <tr><td class="key">Space</td><td>In a fight: Arcane Nova, once its bar is full. Elsewhere: start a run</td></tr>
     <tr><td class="key">Spells</td><td>More runes, bigger spell: Firebolt, Lightning and Comet burn runes off nearby foes; Frost slows</td></tr>
     <tr><td class="key">Combo</td><td>Every 10th cast in a row is EMPOWERED (meter under your combo)</td></tr>
+    <tr><td class="key">Relics</td><td>After every second wave, type one's runes to keep it; it jumps under your score when it helps</td></tr>
+    <tr><td class="key">T</td><td>Today's challenge: a run with a special rule, new each day, with its own best score</td></tr>
     <tr><td class="key">Wrong rune</td><td>Fizzle: that foe's runes start over</td></tr>
     <tr><td class="key">Esc / P</td><td>Pause, resume, back to all games</td></tr>
     <tr><td class="key">M</td><td>Sound on or off</td></tr>
@@ -92,6 +113,7 @@
 <script src="src/game/enemies.js"></script>
 <script src="src/game/combat.js"></script>
 <script src="src/game/spells.js"></script>
+<script src="src/game/relics.js"></script>
 <script src="src/game/waves.js"></script>
 <script src="src/game/casting.js"></script>
 <script src="src/game/game.js"></script>

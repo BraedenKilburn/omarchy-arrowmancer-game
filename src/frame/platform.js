@@ -24,10 +24,12 @@ const saved = (() => {
 const FIXED_SEED = launchParam('seed') !== null;
 const random = (() => {
   let seed = Number(launchParam('seed') ?? Date.now()) >>> 0;
-  return () => {
+  const next = () => {
     seed = (seed + 0x6d2b79f5) >>> 0;
     let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  next.reseed = value => { seed = value >>> 0; };
+  return next;
 })();

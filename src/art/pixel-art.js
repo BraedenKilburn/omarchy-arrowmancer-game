@@ -180,3 +180,15 @@ const SHAPES = {
     ['..........', '.X.....X..', '..X.X.X...', '...XWX....', '..XWWWX...', '...XWX....', '..X.X.X...', '.X.....X..', '..........', '..........'],
   ],
 };
+
+// Relic icons, by the relic's id in game/config.js. All 11 × 11.
+const RELIC_ART = {
+  ember: ['....kkk....', '...krork...', '...koyok...', '...kkykk...', '..kyykyyk..', '.kyk...kyk.', '.kyk...kyk.', '.kyk...kyk.', '..kyk.kyk..', '...kyyyk...', '....kkk....'],
+  frost: ['.....c.....', '.c..cWc..c.', '..c..c..c..', '...c.c.c...', '.c..cWc..c.', 'cWcccWcccWc', '.c..cWc..c.', '...c.c.c...', '..c..c..c..', '.c..cWc..c.', '.....c.....'],
+  rod: ['.....kkkkk.', '....kyyyk..', '...kyyyk...', '..kyyyk....', '.kyyyykkk..', '.kkkyyyyk..', '...kyyyk...', '...kyyk....', '..kyyk.....', '..kyk......', '..kk.......'],
+  sigil: ['...kkkkk...', '..kaaaaak..', '.kaakWkaak.', 'kaakkWkkaak', 'kakkWWWkkak', 'kaWWWWWWWak', 'kakkWWWkkak', 'kaakkWkkaak', '.kaakWkaak.', '..kaaaaak..', '...kkkkk...'],
+  well: ['.....k.....', '....kmk....', '....kmk....', '...kmmmk...', '..kmmmmmk..', '..kmWmmmk..', '.kmWmmmmmk.', '.kmWmmmmMk.', '.kmmmmmMMk.', '..kmmMMMk..', '...kkkkk...'],
+  nova: ['.....m.....', '.m...m...m.', '..m.kkk.m..', '...kmmmk...', '..kmmWmmk..', 'mmkmWWWmkmm', '..kmmWmmk..', '...kmmmk...', '..m.kkk.m..', '.m...m...m.', '.....m.....'],
+  ward: ['kkkkkkkkkkk', 'kdddddddddk', 'kdcccWcccdk', 'kdcccWcccdk', 'kdcWWWWWcdk', 'kdcccWcccdk', 'kdcccWcccdk', '.kdccWccdk.', '..kdcccdk..', '...kdddk...', '....kkk....'],
+  heart: ['..kkk.kkk..', '.krrrkrrrk.', 'krWrrrrrrrk', 'krWrrrrrrrk', 'krrrrrrrrRk', 'krrrrrrrrRk', '.krrrrrrRk.', '..krrrrRk..', '...krrRk...', '....kRk....', '.....k.....'],
+};
