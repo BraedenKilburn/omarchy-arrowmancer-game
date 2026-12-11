@@ -28,6 +28,9 @@ Press them in order, fast, and blast each foe to pixels.
 Every **10th cast in a row** is Empowered, and your combo multiplies your score up to 4×. One wrong rune
 and it all fizzles.
 
+The music keeps count too: drums join at a combo of 5, then an arpeggio at 10, a snare at 20 and the melody at
+30. Lose your combo and they all drop out. Dragons bring a song of their own, and the waves after one a new march.
+
 ## Choose your relics
 
 <div align="center">
@@ -95,13 +98,15 @@ After that, it's in Game Vibes in the app launcher. Best scores are kept separat
 | **Space** | Start, and fire the Nova when its bar is full |
 | **T** | Today's challenge, from the title or end screen |
 | **Esc** or **P** | Pause |
-| **M** | Sound on or off |
+| **M** | All sound on or off |
+| **N** | Music on or off |
 | **?** | Help, from the title or pause screen |
 
 ## Under the hood
 
 Plain JavaScript and three.js, with no build step: edit a file and reload. There are no image or sound files
-in the game either. Every sprite is drawn from text in the source, and every sound is synthesized as you play.
+in the game either. Every sprite is drawn from text in the source, and every sound is synthesized as you play,
+the music included.
 
 ### Where things are
 
@@ -121,7 +126,8 @@ in the game either. Every sprite is drawn from text in the source, and every sou
 
 In `src/game/`, `config.js` holds the numbers, `game.js` runs the systems in order, and each other file
 is one system: `waves` `relics` `enemies` `runes` `casting` `spells` `combat` for the rules, and `hud` `rune-bar`
-`wizard` `scenery` `debris` `particles` `view` for what you see. `run.js` is the state they share.
+`wizard` `scenery` `debris` `particles` `view` for what you see, and `music`
+for what you hear, playing the `songs`. `run.js` is the state they share.
 
 ### Common changes
 
@@ -135,6 +141,9 @@ is one system: `waves` `relics` `enemies` `runes` `casting` `spells` `combat` fo
   `BASE_PERKS` and read it from `run.perks` where it matters.
 - **A new daily twist**: an entry in `TWISTS` (`game/config.js`). Open the game with `#day=20260131` to play
   another day's challenge; its best score isn't saved.
+- **The music**: the songs are written as text in `game/songs.js`: chords, melody and drums. `game/music.js` plays
+  them; its `LAYERS` says which combo each layer joins at, and `songOfWave` which song goes with which wave. Keep
+  melodies to the notes of `NOTES` (`game/config.js`), which the player's runes play over them.
 - **A new file**: add its `<script>` to `index.html`, below what it uses.
 
 ### Checks

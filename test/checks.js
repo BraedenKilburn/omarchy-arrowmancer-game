@@ -128,6 +128,34 @@ function careful() {
   Object.assign(PACE, pace);
   check('a careful player is seldom made to fizzle (misses in ten waves, about 20 each before F1)', misses.reduce((a, b) => a + b) <= 36, misses);
 }
+// The music, rendered faster than it plays: `moment(t)` sets the run and the screen as they are t seconds in.
+async function listen(seconds, moment) {
+  const rate = 44100, context = new OfflineAudioContext(1, seconds * rate, rate), output = context.createGain(), real = Object.getOwnPropertyDescriptor(Sound, 'music');
+  output.connect(context.destination); Object.defineProperty(Sound, 'music', { configurable: true, get: () => output });
+  for (let t = 0; t < seconds; t += 1 / 30) context.suspend(t).then(() => { moment(t); Music.draw(); context.resume(); });
+  const samples = (await context.startRendering()).getChannelData(0); Object.defineProperty(Sound, 'music', real);
+  return (from, to) => { const part = samples.subarray(from * rate, to * rate); return { loud: Math.sqrt(part.reduce((sum, v) => sum + v * v, 0) / part.length), peak: part.reduce((most, v) => Math.max(most, Math.abs(v)), 0) }; };
+}
+async function music() {
+  // The page's own frames would play into the same music.
+  renderer.setAnimationLoop(null); begin(1); random.reseed(1); const next = random(); random.reseed(1);
+  const heard = await listen(49, t => { run.combo = t < 5 ? 0 : t < 10 ? 30 : t < 15 ? 0 : 20; Round.state = t < 43 ? 'playing' : 'over'; });
+  const [first, full, lost] = [heard(0.5, 5), heard(5.5, 10), heard(10.5, 15)].map(({ loud }) => loud);
+  check('music grows with the combo and falls back without it', first > 0.005 && full > first * 1.3 && lost < first * 1.2, [first, full, lost]);
+  // Drum hits clicked about 30 seconds in, where their times round a certain way: hence the long listen.
+  check('no clicks or clipping in the music', heard(0, 49).peak < 0.6, heard(0, 49).peak);
+  const rest = heard(44, 44.15).loud, title = heard(44.5, 49).loud;
+  check('after a run the music rests, then plays the theme in full', rest < first / 5 && title > first * 1.3, [rest, title]);
+  // Every song: four bars' worth of chords at a time, a melody as long, and nothing that clashes with the runes' notes.
+  const bad = Object.entries(SONGS).filter(([, { chords, melody, bass, kick, snare }]) => {
+    const bars = chords.trim().split(/\s+/), tune = melody.trim().split(/\s+/);
+    return bars.length % 4 || bars.some(name => !CHORDS[name]) || tune.length !== bars.length * 8 || tune.some(name => !/^([CDEGA][3-6]|-|\.)$/.test(name)) || [bass, kick, snare].some(line => line.length !== 16);
+  }).map(([id]) => id);
+  check('every song is well formed', bad.length === 0, bad);
+  let peaks = []; for (const wave of [1, 5, 6]) { const all = await listen(30, () => { run.wave = wave; run.combo = 30; Round.state = 'playing'; }); peaks.push(all(0, 30).peak); }
+  check('no song clips', peaks.every(peak => peak > 0.2 && peak < 0.6), peaks);
+  check('music leaves the seed alone', random() === next, next);
+}
 const frames = n => new Promise(r => { const f = () => n-- > 0 ? requestAnimationFrame(f) : r(); f(); });
 async function screens() {
   Waves.update = realWaves; Round.show('title'); Input.endFrame(); Input.dropStep();
@@ -156,4 +184,4 @@ async function screens() {
   end(20300102, 9); check('F10 same day improves', stored('dailyBest').score === 9, stored('dailyBest'));
   location.hash = 'day=20260131'; end(20260131, 50); check('F10 #day leaves the saved one alone', stored('dailyBest').day === 20300102, stored('dailyBest'));
 }
-(async () => { try { sync(); await screens(); careful(); out.push(failed ? `${failed} FAILED` : 'OK'); } catch (e) { out.push('ERROR ' + e.stack); } const p = document.createElement('pre'); p.id = 'OUT'; p.textContent = out.join('\n'); document.body.append(p); })();
+(async () => { try { sync(); await screens(); careful(); await music(); out.push(failed ? `${failed} FAILED` : 'OK'); } catch (e) { out.push('ERROR ' + e.stack); } const p = document.createElement('pre'); p.id = 'OUT'; p.textContent = out.join('\n'); document.body.append(p); })();

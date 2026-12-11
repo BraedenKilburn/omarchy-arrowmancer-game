@@ -5,7 +5,7 @@
 
 const ACTIONS = {
   left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
-  action: ['Space', 'Enter'], pause: ['Escape', 'KeyP'], leave: ['KeyQ'], mute: ['KeyM'], help: ['Slash'], daily: ['KeyT'],
+  action: ['Space', 'Enter'], pause: ['Escape', 'KeyP'], leave: ['KeyQ'], mute: ['KeyM'], music: ['KeyN'], help: ['Slash'], daily: ['KeyT'],
 };
 
 const Input = (() => {
@@ -29,6 +29,8 @@ const Input = (() => {
   renderer.domElement.addEventListener('pointerdown', event => { frame.clicks.add(event.button); step.clicks.add(event.button); Sound.unlock(); });
   renderer.domElement.addEventListener('contextmenu', event => event.preventDefault());
   document.addEventListener('mousedown', event => { if (event.target.closest('button')) event.preventDefault(); });  // a clicked button must not keep focus for Space
+
+  Sound.unlock();                                         // some browsers allow sound at once, such as after a click on the page before
 
   return {
     isHeld: action => ACTIONS[action].some(code => held.has(code)),

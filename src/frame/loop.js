@@ -63,6 +63,7 @@ function runGame(game) {
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.1);          // a hidden window must not leap ahead
     if (Input.wasPressed('mute')) Sound.toggleMute();
+    if (Input.wasPressed('music')) Sound.toggleMusic();
     runScreens(dt);
     if (!Round.playing) { accumulator = 0; Input.dropStep(); }
     Input.endFrame();

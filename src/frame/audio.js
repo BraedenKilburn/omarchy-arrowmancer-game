@@ -1,10 +1,14 @@
 'use strict';
-// Sound, synthesized so the game needs no audio files. Browsers allow it only after a key press or
-// click, so input.js calls Sound.unlock() on each one.
+// Sound, synthesized so the game needs no audio files. Browsers mostly allow it only after a key press or
+// click, so input.js calls Sound.unlock() on each one, and once at the start in case it's allowed already.
 
 const Sound = (() => {
   let context = null, muted = saved.get('muted', false);
+  let musicOn = saved.get('music', true), musicOutput = null;
   const ready = () => !muted && context?.state === 'running';
+
+  // Silences music already on its way to the speakers, or lets it through again.
+  function gateMusic() { musicOutput?.gain.setTargetAtTime(musicOn && !muted ? 1 : 0, context.currentTime, 0.02); }
 
   // A gain that falls from `volume` to silence over `seconds`, connected to the speakers.
   function fadeOut(volume, seconds) {
@@ -17,7 +21,16 @@ const Sound = (() => {
 
   return {
     unlock() { try { context ??= new AudioContext(); context.resume(); } catch {} },
-    toggleMute() { muted = !muted; saved.set('muted', muted); },
+    toggleMute() { muted = !muted; saved.set('muted', muted); gateMusic(); },
+    toggleMusic() { musicOn = !musicOn; saved.set('music', musicOn); gateMusic(); },
+
+    // The node for a game to play its music into, or null while none should play. The game plays the notes
+    // itself, on `music.context`; leave them out while it's null.
+    get music() {
+      if (!ready() || !musicOn) return null;
+      if (!musicOutput) { musicOutput = context.createGain(); musicOutput.connect(context.destination); }
+      return musicOutput;
+    },
 
     tone(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volume = 0.15) {
       if (!ready()) return;

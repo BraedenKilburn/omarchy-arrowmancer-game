@@ -51,6 +51,7 @@ const Arrowmancer = (() => {
     },
 
     draw(dt) {
+      Music.draw();
       if (Round.paused) return;
       time += dt;
       for (const part of [Scenery, Wizard, Debris, Enemies, RuneBar, Spells, Particles, Hud, Relics]) part.draw(dt, time);
