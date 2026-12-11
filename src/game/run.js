@@ -38,5 +38,8 @@ const castsToEmpowered = () => run.perks.empowerEvery - run.combo % run.perks.em
 function addCombo() {
   run.combo++;
   run.longestCombo = Math.max(run.longestCombo, run.combo);
-  if (run.combo > run.bestCombo) { run.bestCombo = run.combo; saved.set('bestCombo', run.bestCombo); }
+  if (run.combo > run.bestCombo) {
+    run.bestCombo = Math.max(run.combo, saved.get('bestCombo', 0));   // another window may have saved a better one
+    saved.set('bestCombo', run.bestCombo);
+  }
 }

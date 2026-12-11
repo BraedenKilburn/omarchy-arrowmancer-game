@@ -17,6 +17,13 @@ const Round = (() => {
   const bestOn = day => dailyBest?.day === day ? dailyBest.score : null;
   const format = score => score === null ? '—' : formatScore(score);
 
+  // Another window may have saved better ones since. With #day the day's best is only kept here, so that
+  // trying another day's challenge doesn't wipe today's.
+  function readBests() {
+    best = saved.get('best', best);
+    if (!launchParam('day')) dailyBest = saved.get('dailyBest', dailyBest);
+  }
+
   function showBest(daily) {
     $('best').textContent = format(daily ? bestOn(daily) : best);
     $('best-label').textContent = daily ? 'TODAY' : 'BEST';
@@ -52,8 +59,12 @@ const Round = (() => {
       // A first round that scored nothing sets no best worth cheering.
       const { score, daily } = this, old = daily ? bestOn(daily) : best;
       const isBest = BEST_IS === 'lower' ? won && (old === null || score < old) : score > (old ?? 0);
-      if (isBest && daily) { dailyBest = { day: daily, score }; saved.set('dailyBest', dailyBest); }
-      else if (isBest) { best = score; saved.set('best', best); }
+      readBests();
+      if (isBest && daily) {
+        const newerSaved = dailyBest?.day > daily;         // this round began before midnight, another window's after
+        dailyBest = { day: daily, score };
+        if (!launchParam('day') && !newerSaved) saved.set('dailyBest', dailyBest);
+      } else if (isBest) { best = score; saved.set('best', best); }
       showBest(daily);
       $('over-title').textContent = title ?? (won ? 'YOU WIN' : 'GAME OVER');
       $('over-detail').textContent = detail ?? `Score ${formatScore(this.score)}`;

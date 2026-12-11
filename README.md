@@ -125,7 +125,7 @@ is one system: `waves` `relics` `enemies` `runes` `casting` `spells` `combat` fo
   (`art/pixel-art.js`); call `Relics.used(id)` where it makes a difference. If it changes a new number, add that to
   `BASE_PERKS` and read it from `run.perks` where it matters.
 - **A new daily twist**: an entry in `TWISTS` (`game/config.js`). Open the game with `#day=20260131` to play
-  another day's challenge.
+  another day's challenge; its best score isn't saved.
 - **A new file**: add its `<script>` to `index.html`, below what it uses.
 
 ### Conventions
