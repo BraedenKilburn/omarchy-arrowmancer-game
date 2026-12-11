@@ -3,7 +3,7 @@
 // after a choice of relics every few waves.
 
 const Waves = (() => {
-  let queue = [], untilSpawn = 0, pause = 0, announced = false, gifts = 0, gift = null;
+  let queue = [], untilSpawn = 0, pause = 0, announced = false, gifts = 0, taken = [];   // gifts: relics still to choose before the first wave; taken: those chosen
 
   const isDragonWave = n => n % DRAGON_EVERY === 0;
 
@@ -32,10 +32,10 @@ const Waves = (() => {
     });
   }
 
-  // `relic` is the one just taken, whose name goes first: on a line of its own if the rest is long.
-  function announce(healed, relic) {
+  // `relics` are those just taken, whose names go first: on a line of their own if there's much to say.
+  function announce(healed, relics) {
     const n = run.wave;
-    const say = (text, color, seconds) => Hud.callout(relic ? `${relic.name}!${text.length > 10 ? '\n' : '  ·  '}${text}` : text, color, seconds);
+    const say = (text, color, seconds) => Hud.callout(relics.length ? `${relics.map(({ name }) => name).join('  ·  ')}!${relics.length > 1 || text.length > 10 ? '\n' : '  ·  '}${text}` : text, color, seconds);
     Hud.showWave(n);
     if (isDragonWave(n)) {
       say('A DRAGON APPROACHES!', PALETTE.red, 2.6);
@@ -46,7 +46,7 @@ const Waves = (() => {
       say('CURSED RUNES: PRESS OPPOSITE!', PALETTE.red, 3.6);
       pause = 3.6;
     } else {
-      say(healed ? `WAVE ${n}  ·  +1 HEART` : `WAVE ${n}`, PALETTE.accent, relic ? 2.4 : 1.8);
+      say(healed ? `WAVE ${n}  ·  +1 HEART` : `WAVE ${n}`, PALETTE.accent, relics.length ? 2.4 : 1.8);
     }
     if (n > 1) Sound.fanfare([523, 659, 784, 1047]);
   }
@@ -56,31 +56,31 @@ const Waves = (() => {
     const healed = isDragonWave(run.wave) && run.hearts < run.perks.maxHearts;
     if (healed) run.hearts++;
     Round.score += run.wave * 25;
-    const next = relic => nextWave(healed, relic);
+    const next = (...relics) => nextWave(healed, relics);
     reseed(run.wave * 2 + 1);
     if (run.wave % RELIC_EVERY !== 0 || !Relics.offer(next)) next();
   }
 
-  function nextWave(healed, relic) {
+  function nextWave(healed, relics) {
     run.wave++;
     run.wards = run.perks.wards;
     pause = PACE.pause(run.wave);
-    announce(healed, relic);
+    announce(healed, relics);
   }
 
   // Nobody to type at, nor will there be: every foe left is about to die.
   const fieldIsClear = () => Enemies.all.every(e => e.doomed && e.hp === 1);
 
   return {
-    reset() { queue = []; untilSpawn = 0; pause = 1.8; announced = false; gifts = run.twist?.gifts ?? 0; gift = null; },
+    reset() { queue = []; untilSpawn = 0; pause = 1.8; announced = false; gifts = run.twist?.gifts ?? 0; taken = []; },
 
     update(dt) {
       if (Relics.offering) return;
       if (gifts > 0) {
         reseed(--gifts);                                  // 0 and 1: no wave uses them
-        if (Relics.offer(relic => { gift = relic; })) return;
+        if (Relics.offer(relic => { taken.push(relic); })) return;
       }
-      if (!announced) { announced = true; announce(false, gift); }
+      if (!announced) { announced = true; announce(false, taken); }
       if (pause > 0) {
         pause -= dt;
         if (pause <= 0) { queue = compose(run.wave); untilSpawn = 0; }
