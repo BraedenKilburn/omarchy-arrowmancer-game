@@ -15,7 +15,7 @@ const Hud = (() => {
   }
 
   function drawCombo() {
-    const { combo, perks: { empowerEvery } } = run;
+    const { combo, toEmpowered, perks: { empowerEvery } } = run;
     if (combo === shownCombo && empowerEvery === shownEvery) return;
     const el = $('combo-now');
     el.textContent = `x${combo}`;
@@ -24,9 +24,8 @@ const Hud = (() => {
     $('combo-mult').textContent = `${comboMultiplier(combo).toFixed(1)}×`;
     $('combo-best').textContent = run.bestCombo;
     // Fills toward the next EMPOWERED cast; flashes when the very next cast is empowered.
-    const step = combo % empowerEvery;
-    $('empower-fill').style.width = `${(step / (empowerEvery - 1)) * 100}%`;
-    $('empower').classList.toggle('ready', castsToEmpowered() === 1);
+    $('empower-fill').style.width = `${(empowerEvery - toEmpowered) / (empowerEvery - 1) * 100}%`;
+    $('empower').classList.toggle('ready', toEmpowered === 1);
     shownCombo = combo; shownEvery = empowerEvery;
   }
 

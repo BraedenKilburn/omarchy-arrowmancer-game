@@ -58,7 +58,7 @@ const RELICS = [
   { id: 'ember', name: 'EMBER RING', text: 'Firebolt burns one more rune, and reaches further', max: 2, take: p => { p.fireScorch++; p.fireRadius += 1; } },
   { id: 'frost', name: 'DEEP FROST', text: 'Frost Lance slows everyone behind its target, for longer', max: 1, take: p => { p.frostSeconds += 2; p.frostReach = Infinity; } },
   { id: 'rod', name: 'STORM ROD', text: 'Lightning chains to two more foes', max: 1, take: p => { p.chains += 2; } },
-  { id: 'sigil', name: 'QUICK SIGIL', text: 'Empowered casts come two casts sooner', max: 2, when: () => run.perks.empowerEvery > 4, ready: () => castsToEmpowered() === 1, take: p => { p.empowerEvery -= 2; } },
+  { id: 'sigil', name: 'QUICK SIGIL', text: 'Empowered casts come two casts sooner', max: 2, when: () => run.perks.empowerEvery > 4, ready: () => run.toEmpowered === 1, take: p => { p.empowerEvery -= 2; run.toEmpowered = Math.max(1, run.toEmpowered - 2); } },
   { id: 'well', name: 'MANA WELL', text: 'Runes charge the Nova 20% faster', max: 2, when: () => run.perks.nova, take: p => { p.manaRate *= 1.2; } },
   { id: 'nova', name: 'NOVA HEART', text: 'Nova scores full points and hits dragons twice, but charges 20% slower', max: 1, when: () => run.perks.nova, ready: () => run.mana >= MANA.full, take: p => { p.novaPoints = 1; p.novaHits = 2; p.manaRate *= 0.8; } },
   { id: 'ward', name: 'WARD STONE', text: 'The first wrong rune of each wave is forgiven', max: 1, spent: () => run.wards === 0, take: p => { p.wards++; run.wards++; } },

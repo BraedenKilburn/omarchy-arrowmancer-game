@@ -124,9 +124,9 @@ const Spells = (() => {
     // Casts the spell for the runes just finished at that foe.
     cast(target) {
       target.doomed = true;
-      addCombo();
+      const empowered = addCombo();
       Wizard.cast();
-      const spell = spellFor(target.live), { x, y } = Wizard.orb, empowered = run.combo % run.perks.empowerEvery === 0;
+      const spell = spellFor(target.live), { x, y } = Wizard.orb;
       Sound.tone(330 + Math.min(run.combo, 20) * 15, 0.22, 'sawtooth', 990, 0.07); Sound.noise(0.12, 0.08, 4000);
       emit(x, y, [spell.color, 'W'], empowered ? 40 : 14, empowered ? 8 : 4, 0.35, 0);
       if (empowered) {

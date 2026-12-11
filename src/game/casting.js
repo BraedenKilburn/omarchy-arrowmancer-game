@@ -17,7 +17,7 @@ const Casting = (() => {
 
   function fizzle(e) {
     e.progress = 0;
-    run.combo = 0; run.stun = 0.3; run.mana = Math.max(0, run.mana - MANA.fizzle);
+    loseCombo(); run.stun = 0.3; run.mana = Math.max(0, run.mana - MANA.fizzle);
     RuneBar.shake();
     Sound.tone(140, 0.25, 'sawtooth', 70, 0.12); Sound.noise(0.2, 0.15, 700);
     Particles.emit(Wizard.orb.x, Wizard.orb.y, ['D', 'd'], 16, 2, 0.8, 3);

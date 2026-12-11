@@ -65,7 +65,7 @@ const Combat = (() => {
 
     // A foe got to the wizard: lose a heart, and the round with the last one.
     hurtWizard(e) {
-      run.hearts--; run.combo = 0;
+      run.hearts--; loseCombo();
       Wizard.hurt();
       Shake.amount = 0.6; Hud.flash(PALETTE.red, 0.35);
       Sound.noise(0.5, 0.35, 500); Sound.tone(300, 0.4, 'square', 70, 0.14);

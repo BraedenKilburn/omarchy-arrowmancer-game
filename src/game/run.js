@@ -20,6 +20,7 @@ function resetRun() {
     typing: 0,           // seconds with a foe to type at
     combo: 0,
     longestCombo: 0,
+    toEmpowered: perks.empowerEvery,   // casts until the next EMPOWERED one: 1 means the very next
     stun: 0,             // seconds left of dropping keys after a fizzle
     forgive: 0,          // seconds left of ignoring wrong keys, after the foe being typed changed
     grace: 0,            // seconds left of the horde standing still, after the wizard is hurt
@@ -32,9 +33,7 @@ function resetRun() {
 // change the waves and relics still to come: a daily challenge sends everyone the same.
 function reseed(part) { random.reseed(run.seed + Math.imul(part, 0x9e3779b1)); }
 
-// Casts until the next EMPOWERED one: 1 means the very next.
-const castsToEmpowered = () => run.perks.empowerEvery - run.combo % run.perks.empowerEvery;
-
+// Counts a cast; returns whether it's an EMPOWERED one.
 function addCombo() {
   run.combo++;
   run.longestCombo = Math.max(run.longestCombo, run.combo);
@@ -42,4 +41,9 @@ function addCombo() {
     run.bestCombo = Math.max(run.combo, saved.get('bestCombo', 0));   // another window may have saved a better one
     saved.set('bestCombo', run.bestCombo);
   }
+  if (--run.toEmpowered > 0) return false;
+  run.toEmpowered = run.perks.empowerEvery;
+  return true;
 }
+
+function loseCombo() { run.combo = 0; run.toEmpowered = run.perks.empowerEvery; }
