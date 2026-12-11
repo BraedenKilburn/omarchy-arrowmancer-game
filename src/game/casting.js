@@ -58,15 +58,16 @@ const Casting = (() => {
   function updateNova() {
     if (Input.wasPressed('action')) {
       if (!run.perks.nova) { Sound.tone(110, 0.08, 'square', 100, 0.05); Hud.callout('NO NOVA TODAY', Colors.hex.d, 0.8); return; }
-      if (run.mana >= MANA.full) { Spells.nova(); novaAnnounced = false; }
+      if (run.mana >= MANA.full) Spells.nova();
       else { Sound.tone(110, 0.08, 'square', 100, 0.05); Hud.callout(`NOVA ${Math.floor(run.mana)}%`, Colors.hex.d, 0.6); }
     }
-    if (run.mana >= MANA.full && !novaAnnounced) {
-      novaAnnounced = true;
+    const ready = run.mana >= MANA.full;
+    if (ready && !novaAnnounced) {
       Relics.used('well');
       Hud.callout('NOVA READY!', PALETTE.magenta, 1.6);
       Sound.fanfare([784, 988, 1175], 70, 'triangle');
     }
+    novaAnnounced = ready;
   }
 
   return {
