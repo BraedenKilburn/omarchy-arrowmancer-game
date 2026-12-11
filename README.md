@@ -1,9 +1,77 @@
+<div align="center">
+
+<img src="icon.svg" width="112" alt="">
+
 # Arrowmancer
 
-Press each foe's arrow runes in order to blast it with a spell. Open it from Game Vibes, or
-`omarchy-games-vibes-launch arrowmancer`. There is no build step: edit a file and reload.
+**The horde is at the gates. Your spellbook is four arrow keys.**
 
-## Where things are
+Goblins, skeletons, orcs and dragons march on your tower, each carrying a line of runes.<br>
+Press them in order, fast, and blast each foe to pixels.
+
+<img src="media/battle.gif" width="920" alt="The wizard chains firebolts and frost lances into an Empowered Storm, then clears the field with an Arcane Nova">
+
+</div>
+
+## Longer runes, bigger spells
+
+| Runes | Spell | What it does | Empowered |
+| :---: | --- | --- | --- |
+| 2 | **Spark** | One clean hit | **Spark Burst** arcs to a second foe |
+| 3 | **Firebolt** | Burns a rune off foes close by | **Inferno** hits everyone near the blast |
+| 4 | **Frost Lance** | Slows the target and those behind it | **Blizzard** slows the whole field |
+| 5 | **Lightning** | Chains to the two nearest foes, burning a rune off each | **Storm** strikes every foe on screen |
+| 6+ | **Arcane Comet** | Burns two runes off everything around it | **Meteor Shower** hits every foe on screen |
+
+Every **10th cast in a row** is Empowered, and your combo multiplies your score up to 4×. One wrong rune
+and it all fizzles.
+
+## Every fifth wave, a dragon
+
+<div align="center">
+<img src="media/dragon.gif" width="920" alt="A dragon flies in, takes three lightning strikes and bursts apart">
+</div>
+
+It hovers out of reach, spits fireballs, and takes several spells to bring down. On the way there:
+
+- **Bats** swoop in fast with short sequences.
+- **Orcs** wear armour that flies off piece by piece.
+- **Shamans** carry **cursed runes**: jagged red tiles that mean *press the opposite way*.
+- **Arcane Nova** charges as you cast. Save it for when the screen fills up.
+
+## It wears your desktop's theme
+
+Every colour is mixed from your Omarchy theme, so night falls in a dark one and the sun comes out in a
+light one. In Game Vibes Studio it even repaints mid-battle when you switch.
+
+| | |
+| --- | --- |
+| ![The title screen at night, in a dark theme](media/title.png) | ![A frost lance in flight by day, in a light theme](media/daylight.png) |
+
+## Play
+
+Arrowmancer runs in **Game Vibes** on [Omarchy](https://omarchy.org):
+
+```bash
+omarchy games vibes install https://github.com/BraedenKilburn/omarchy-arrowmancer-game
+```
+
+After that, it's in Game Vibes in the app launcher.
+
+| Key | |
+| --- | --- |
+| **Arrows** or **WASD** | Cast runes |
+| **Space** | Start, and fire the Nova when its bar is full |
+| **Esc** or **P** | Pause |
+| **M** | Sound on or off |
+| **?** | Help, from the title or pause screen |
+
+## Under the hood
+
+Plain JavaScript and three.js, with no build step: edit a file and reload. There are no image or sound files
+in the game either. Every sprite is drawn from text in the source, and every sound is synthesized as you play.
+
+### Where things are
 
 | Path | What's there |
 | --- | --- |
@@ -14,12 +82,13 @@ Press each foe's arrow runes in order to blast it with a spell. Open it from Gam
 | `src/art/` | Pixel art as text, the colours it uses, and the textures and materials made from them |
 | `src/game/` | Arrowmancer itself |
 | `src/main.js` | Starts it |
+| `media/` | Pictures for this page; the game doesn't use them |
 
 In `src/game/`, `config.js` holds the numbers, `game.js` runs the systems in order, and each other file
 is one system: `waves` `enemies` `runes` `casting` `spells` `combat` for the rules, and `hud` `rune-bar`
 `wizard` `scenery` `debris` `particles` `view` for what you see. `run.js` is the state they share.
 
-## Common changes
+### Common changes
 
 - **Balance**: `game/config.js`.
 - **A new foe**: its frames in `ART` (`art/pixel-art.js`), then an entry in `ENEMIES` and `HORDE`
@@ -27,7 +96,7 @@ is one system: `waves` `enemies` `runes` `casting` `spells` `combat` for the rul
 - **A new spell**: an entry in `BOOK` (`game/spells.js`).
 - **A new file**: add its `<script>` to `index.html`, below what it uses.
 
-## Conventions
+### Conventions
 
 - Scripts are plain, not ES modules: Game Vibes can open the game from `file://`, where `import` fails.
   Each file exposes one or a few globals and keeps the rest private in a closure.
