@@ -21,7 +21,7 @@ function resetRun() {
     combo: 0,
     longestCombo: 0,
     stun: 0,             // seconds left of dropping keys after a fizzle
-    forgive: 0,          // seconds left of ignoring wrong keys, after a splash changed the foe being typed
+    forgive: 0,          // seconds left of ignoring wrong keys, after the foe being typed changed
     grace: 0,            // seconds left of the horde standing still, after the wizard is hurt
     wards: 0,            // wrong runes still forgiven this wave, from the Ward Stone
     typed: [],           // runes pressed but not yet cast, in order

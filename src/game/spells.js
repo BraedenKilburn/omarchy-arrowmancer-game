@@ -146,11 +146,10 @@ const Spells = (() => {
       }
     },
 
-    // The Nova blasts everyone on screen for a share of their points; a dragon only takes a hit. It
-    // changes what is being typed, so a stray key is forgiven.
+    // The Nova blasts everyone on screen for a share of their points; a dragon only takes a hit.
     nova() {
       const { novaPoints, novaHits } = run.perks;
-      run.mana = 0; run.forgive = 0.5;
+      run.mana = 0;
       Relics.used('nova');
       Shake.amount = 0.5; Hud.flash(PALETTE.magenta, 0.5);
       Hud.callout('ARCANE NOVA!', PALETTE.magenta, 1.3);

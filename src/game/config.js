@@ -5,6 +5,7 @@ const WIZARD_X = -9.4;                 // where the wizard stands, in world unit
 const MAX_HEARTS = 5;
 const DRAGON_EVERY = 5;                // a dragon comes every fifth wave
 const RELIC_EVERY = 2;                 // a choice of relics comes after every second wave
+const FORGIVE = 0.5;                   // seconds of ignoring wrong runes after what's being typed changes: time to react
 
 // Runes: up, right, down, left.
 const DIRS = ['U', 'R', 'D', 'L'];

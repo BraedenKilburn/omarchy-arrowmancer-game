@@ -40,10 +40,10 @@ const Combat = (() => {
     Enemies.remove(e);
   }
 
-  // Shove the nearby horde back and hold it briefly so the player can recover. Keys typed at the foe
-  // that just hit are dropped instead of fizzling on the next one.
+  // Shove the nearby horde back and hold it briefly so the player can recover. Everyone's runes start
+  // over, so keys still on their way for the foe that just hit, or the one behind it, are forgiven.
   function repelHorde() {
-    run.grace = 0.9; run.stun = 0; run.typed.length = 0;
+    run.grace = 0.9; run.stun = 0; run.forgive = FORGIVE;
     for (const e of Enemies.all) {
       if (e.type === 'dragon' || e.doomed) continue;
       e.x += 5 * THREE.MathUtils.clamp(1 - (e.x - WIZARD_X) / 12, 0, 1);
@@ -56,12 +56,8 @@ const Combat = (() => {
     hit, kill,
     canHit: e => Enemies.has(e) && !e.doomed,
 
-    // Splash damage from a spell. If that foe was the one being typed, the next stray key is forgiven.
-    splash(e) {
-      if (!this.canHit(e)) return;
-      if (e.progress > 0 || e === Enemies.target) run.forgive = 0.5;
-      hit(e);
-    },
+    // Splash damage from a spell.
+    splash(e) { if (this.canHit(e)) hit(e); },
 
     scorch(e, runes, colors) {
       if (this.canHit(e) && Runes.scorch(e, runes, colors)) Sound.noise(0.2, 0.08, 1800);

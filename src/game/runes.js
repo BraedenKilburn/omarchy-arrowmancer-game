@@ -57,11 +57,13 @@ const Runes = (() => {
     needed: e => e.cursed[e.progress] ? OPPOSITE[e.seq[e.progress]] : e.seq[e.progress],
 
     // Scorch `n` runes at the END of the sequence, never its last live one, so the foe is shorter to
-    // finish. Burning from the end never disturbs a sequence you're halfway through.
+    // finish. Burning from the end never disturbs a sequence you're halfway through, and Casting
+    // forgives the burnt runes themselves if they were already being typed.
     scorch(e, n, colors) {
       const burnt = Math.min(n, e.live - e.progress - 1);
       if (burnt <= 0) return false;
       e.live -= burnt;
+      e.scorchedAt = run.time;
       e.scorchLeft = 0.7; e.scorchColors = colors;
       return true;
     },

@@ -3,6 +3,17 @@
 
 const Casting = (() => {
   let novaAnnounced = false;
+  let aim = null;                                         // { foe, seq } the next rune is for, as the player last saw it
+
+  const aimAt = foe => foe && { foe, seq: foe.seq };
+
+  // Runes go to the nearest foe, which can change under the player's fingers: another foe cuts in front or
+  // comes back from a hit, or a spell kills this one or gives it new runes. Then the next stray key is forgiven.
+  function followAim() {
+    const now = aimAt(Enemies.nearest());
+    if (aim && (now?.foe !== aim.foe || now?.seq !== aim.seq)) run.forgive = FORGIVE;
+    aim = now;
+  }
 
   function fizzle(e) {
     e.progress = 0;
@@ -16,7 +27,7 @@ const Casting = (() => {
 
   // The Ward Stone: the wrong rune is dropped, and so are others that come straight after it.
   function ward() {
-    run.wards--; run.forgive = 0.5;
+    run.wards--; run.forgive = FORGIVE;
     Relics.used('ward');
     Particles.emit(Wizard.orb.x, Wizard.orb.y, ['c', 'W'], 30, 5, 0.6, 0);
     Sound.tone(1200, 0.25, 'triangle', 700, 0.1);
@@ -27,7 +38,7 @@ const Casting = (() => {
     const e = Enemies.nearest();
     if (!e) return;
     if (direction !== Runes.needed(e)) {
-      // When a spell's splash just killed or reset the foe being typed, drop the stray key instead.
+      // What was being typed just changed (see followAim), so drop the stray key instead.
       if (run.forgive > 0) return;
       run.misses++;
       if (run.wards > 0) ward(); else fizzle(e);
@@ -38,7 +49,10 @@ const Casting = (() => {
     if (run.perks.nova) run.mana = Math.min(MANA.full, run.mana + MANA.perRune * run.perks.manaRate);
     Sound.tone(note, 0.09, 'square', note * 1.02, 0.07);
     RuneBar.sparkle(i, e.len);
-    if (e.progress >= e.live) Spells.cast(e);
+    if (e.progress < e.live) return;
+    aim = aimAt(Enemies.nearest(e));                      // the player moves on to this one, before the spell can change it
+    if (run.time - e.scorchedAt < FORGIVE) run.forgive = FORGIVE;   // the runes just burnt may already be on their way
+    Spells.cast(e);
   }
 
   function updateNova() {
@@ -63,16 +77,17 @@ const Casting = (() => {
       });
     },
 
-    reset() { novaAnnounced = false; },
+    reset() { novaAnnounced = false; aim = null; },
 
     update(dt) {
       run.stun = Math.max(0, run.stun - dt);
       run.forgive = Math.max(0, run.forgive - dt);
-      if (Enemies.nearest()) run.typing += dt;
+      followAim();
+      if (aim) run.typing += dt;
       while (run.typed.length) {
         const direction = run.typed.shift();
         if (Relics.offering) Relics.press(direction);
-        else if (run.stun <= 0) press(direction);
+        else if (run.stun <= 0) { followAim(); press(direction); }
       }
       if (!Relics.offering) updateNova();                 // no wasting it on an empty field
     },

@@ -10,6 +10,7 @@ const Enemies = (() => {
       type, x, shownX: x,                                 // shownX eases after x, so shoves look smooth
       phase: random() * 6,                                // so foes don't move in step
       doomed: false,                                      // a spell is on its way to it
+      scorchedAt: -Infinity,                              // run.time when its runes were last burnt
       flash: 0, slow: 0, spit: 2.5,                       // seconds left
       hp: 1, baseY: 0, cursedChance: 0,
       ...config.stats(n),
@@ -73,10 +74,11 @@ const Enemies = (() => {
     middleY: e => e.y + Sprites.kinds[e.type].h / 2,
     spawn,
 
-    // The foe the next rune goes to: the nearest one on screen that isn't already about to be hit.
-    nearest() {
+    // The foe the next rune goes to: the nearest one on screen that isn't already about to be hit,
+    // nor `except`.
+    nearest(except = null) {
       let nearest = null;
-      for (const e of list) if (!e.doomed && e.x < View.halfW - 0.6 && (!nearest || e.x < nearest.x)) nearest = e;
+      for (const e of list) if (e !== except && !e.doomed && e.x < View.halfW - 0.6 && (!nearest || e.x < nearest.x)) nearest = e;
       return nearest;
     },
 
