@@ -36,7 +36,7 @@ const Input = (() => {
     wasClicked: (button = 0) => current.clicks.has(button),
 
     // For the loop alone.
-    anyKey: () => frame.keys.size > 0,
+    anyKey: () => [...frame.keys].some(code => !/^(Shift|Control|Alt|Meta|CapsLock)/.test(code)),   // the Shift of a ? is not a key of its own
     duringStep(run) {
       current = step;
       run();

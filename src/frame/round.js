@@ -37,17 +37,20 @@ const Round = (() => {
   return {
     state: 'title',      // 'title', 'daily', 'playing', 'paused', 'help', 'over' or 'won'
     today,
+    helpOver: 'title',   // the screen that Help was opened over
     score: 0,
     daily: 0,            // the day of the challenge being played, or 0 in an ordinary round
 
     get playing() { return this.state === 'playing'; },
     get waiting() { return this.state === 'title' || this.state === 'over' || this.state === 'won'; },   // for a round to start
+    get paused() { return this.state === 'paused' || (this.state === 'help' && this.helpOver === 'paused'); },           // even with Help on top
 
     // Call before the game resets, which may seed itself from `daily`.
-    prepare(daily) { this.daily = daily ? today() : 0; showBest(this.daily); },
+    prepare(daily) { this.daily = daily; showBest(daily); },
 
     show(next) {
       if (next === 'daily') showBest(this.daily);         // the day may have changed since
+      if (next === 'help') this.helpOver = this.state;
       this.state = next;
       const visible = next === 'won' ? 'over' : next;
       for (const id of SCREENS) $(id).classList.toggle('show', id === visible);
@@ -56,10 +59,10 @@ const Round = (() => {
     // `stats` are [label, value] pairs to show on the end screen.
     end(won, { title, detail, stats = [] } = {}) {
       if (!this.playing) return;
+      readBests();
       // A first round that scored nothing sets no best worth cheering.
       const { score, daily } = this, old = daily ? bestOn(daily) : best;
       const isBest = BEST_IS === 'lower' ? won && (old === null || score < old) : score > (old ?? 0);
-      readBests();
       if (isBest && daily) {
         const newerSaved = dailyBest?.day > daily;         // this round began before midnight, another window's after
         dailyBest = { day: daily, score };

@@ -51,7 +51,7 @@ const Arrowmancer = (() => {
     },
 
     draw(dt) {
-      if (Round.state === 'paused') return;
+      if (Round.paused) return;
       time += dt;
       for (const part of [Scenery, Wizard, Debris, Enemies, RuneBar, Spells, Particles, Hud, Relics]) part.draw(dt, time);
     },

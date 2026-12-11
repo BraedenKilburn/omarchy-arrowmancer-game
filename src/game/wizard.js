@@ -28,7 +28,7 @@ const Wizard = (() => {
       mesh.material = hurtLeft > 0 && Math.floor(time * 16) % 2 ? flash : mats[castLeft > 0 ? 1 : 0];
       const squash = castLeft > 0.15;
       mesh.scale.set(squash ? 1.1 : 1, squash ? 0.92 : 1, 1);
-      mesh.visible = !(Round.state === 'over' && run.hearts <= 0);
+      mesh.visible = run.hearts > 0;
       if (run.stun > 0 && Math.random() < 0.3) Particles.emit(orb.x, orb.y, ['D'], 1, 1, 0.6, 3);   // smoke after a fizzle
     },
   };

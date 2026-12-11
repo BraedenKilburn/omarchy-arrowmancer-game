@@ -11,14 +11,18 @@
 function runGame(game) {
   const STEP = 1 / 120, MAX_STEPS = 12;
   const clock = new THREE.Clock();
-  let accumulator = 0, helpFrom = 'title', dailyFrom = 'title';
+  let accumulator = 0, dailyFrom = 'title', dailyDay = 0;   // dailyDay: whose challenge the screen describes
 
   const canLeave = history.length > 1;                   // Game Vibes opened the game
   for (const line of document.querySelectorAll('.leave')) line.hidden = !canLeave;
 
-  const describeDaily = () => game.describeDaily?.(Round.today(), Round.today(1));
+  function describeDaily() {
+    dailyDay = Round.today();
+    game.describeDaily?.(dailyDay, Round.today(1));
+  }
 
-  function startRound(daily = false) {
+  // `daily` is the day of the challenge to play: the one described, even if midnight has passed since.
+  function startRound(daily = 0) {
     Round.prepare(daily);
     game.reset();
     Input.dropStep();                                    // the key that started the round is not its first move
@@ -36,9 +40,8 @@ function runGame(game) {
 
   function runScreens(dt) {
     if (Round.state === 'help') {
-      if (Input.anyKey()) Round.show(helpFrom);
+      if (Input.anyKey()) Round.show(Round.helpOver);
     } else if (Input.wasPressed('help') && !Round.playing) {
-      helpFrom = Round.state;
       Round.show('help');
     } else if (Round.waiting) {
       if (Input.wasPressed('pause') && canLeave) history.back();
@@ -46,7 +49,7 @@ function runGame(game) {
       else if (Input.wasPressed('daily')) { dailyFrom = Round.state; describeDaily(); Round.show('daily'); }
     } else if (Round.state === 'daily') {
       if (Input.wasPressed('pause')) Round.show(dailyFrom);
-      else if (Input.wasPressed('action') || Input.wasClicked(0)) startRound(true);
+      else if (Input.wasPressed('action') || Input.wasClicked(0)) startRound(dailyDay);
     } else if (Round.state === 'paused') {
       if (Input.wasPressed('pause')) Round.show('playing');
       else if (Input.wasPressed('leave') && canLeave) history.back();
